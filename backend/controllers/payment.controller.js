@@ -5,14 +5,15 @@ import Order from "../models/order.model.js";
 import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
 import { getStripe } from "../lib/stripe.js";
+import { getOrCreateStoreSettings } from "./settings.controller.js";
 
-const GIFT_COUPON_THRESHOLD_PENCE = 20000; // £200.00
 const MAX_CART_LINE_ITEMS = 50;
 const MAX_ITEM_QUANTITY = 99;
 
 export const createCheckoutSession = async (req, res) => {
   try {
     const stripe = getStripe();
+    const settings = await getOrCreateStoreSettings();
     const { products, couponCode } = req.body;
 
     if (
@@ -25,7 +26,6 @@ export const createCheckoutSession = async (req, res) => {
         .json({ message: "Invalid or empty products list" });
     }
 
-    // Aggregate requested product IDs and validate positive integer quantities
     const requestedQtyMap = new Map();
     for (const item of products) {
       const id = String(item?._id || item?.id || "");
@@ -59,13 +59,27 @@ export const createCheckoutSession = async (req, res) => {
       });
     }
 
-    let totalAmountPence = 0;
+    const soldOutItem = dbProducts.find((p) => p.inStock === false);
+    if (soldOutItem) {
+      return res.status(400).json({
+        message: `"${soldOutItem.name}" is currently sold out. Please remove it from your basket to continue.`,
+      });
+    }
+
+    const currency = settings.currency || "gbp";
+    const allowedCountries =
+      Array.isArray(settings.shippingCountries) &&
+      settings.shippingCountries.length > 0
+        ? settings.shippingCountries
+        : ["GB"];
+
+    let totalAmountMinor = 0;
     const verifiedItems = [];
 
     const lineItems = dbProducts.map((product) => {
       const quantity = requestedQtyMap.get(product._id.toString());
-      const unitAmountPence = Math.round(product.price * 100);
-      totalAmountPence += unitAmountPence * quantity;
+      const unitAmountMinor = Math.round(product.price * 100);
+      totalAmountMinor += unitAmountMinor * quantity;
 
       verifiedItems.push({
         id: product._id.toString(),
@@ -77,12 +91,12 @@ export const createCheckoutSession = async (req, res) => {
 
       return {
         price_data: {
-          currency: "gbp",
+          currency,
           product_data: {
             name: product.name,
             images,
           },
-          unit_amount: unitAmountPence,
+          unit_amount: unitAmountMinor,
         },
         quantity,
       };
@@ -106,15 +120,15 @@ export const createCheckoutSession = async (req, res) => {
           .json({ message: "Coupon is invalid or has expired" });
       }
 
-      totalAmountPence -= Math.round(
-        (totalAmountPence * coupon.discountPercentage) / 100
+      totalAmountMinor -= Math.round(
+        (totalAmountMinor * coupon.discountPercentage) / 100
       );
     }
 
     if (!process.env.CLIENT_URL) {
-      return res
-        .status(503)
-        .json({ message: "Checkout redirect URL (CLIENT_URL) is not configured" });
+      return res.status(503).json({
+        message: "Checkout redirect URL (CLIENT_URL) is not configured",
+      });
     }
 
     const serializedItems = JSON.stringify(verifiedItems);
@@ -130,12 +144,19 @@ export const createCheckoutSession = async (req, res) => {
       // Card, Apple Pay, Google Pay, PayPal, and Revolut Pay automatically.
       line_items: lineItems,
       mode: "payment",
+      customer_email: req.user.email,
+      shipping_address_collection: {
+        allowed_countries: allowedCountries,
+      },
       success_url: `${process.env.CLIENT_URL}/purchase-success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${process.env.CLIENT_URL}/purchase-cancel`,
       discounts: coupon
         ? [
             {
-              coupon: await createStripeCoupon(stripe, coupon.discountPercentage),
+              coupon: await createStripeCoupon(
+                stripe,
+                coupon.discountPercentage
+              ),
             },
           ]
         : [],
@@ -149,7 +170,7 @@ export const createCheckoutSession = async (req, res) => {
     return res.status(200).json({
       id: session.id,
       url: session.url,
-      totalAmount: totalAmountPence / 100,
+      totalAmount: totalAmountMinor / 100,
     });
   } catch (error) {
     console.error("Error processing checkout:", error.message);
@@ -186,6 +207,12 @@ export const fulfillCheckoutSession = async (session) => {
     .lean();
   const nameMap = new Map(dbProducts.map((p) => [p._id.toString(), p.name]));
 
+  const stripeShipping =
+    session.shipping_details ||
+    session.collected_information?.shipping_details ||
+    null;
+  const address = stripeShipping?.address || session.customer_details?.address;
+
   const newOrder = new Order({
     user: userId,
     products: parsedItems.map((item) => ({
@@ -197,6 +224,18 @@ export const fulfillCheckoutSession = async (session) => {
     totalAmount: (session.amount_total || 0) / 100,
     currency: session.currency || "gbp",
     couponCode,
+    customerName:
+      session.customer_details?.name || stripeShipping?.name || "",
+    customerEmail: session.customer_details?.email || "",
+    shippingAddress: {
+      name: stripeShipping?.name || session.customer_details?.name || "",
+      line1: address?.line1 || "",
+      line2: address?.line2 || "",
+      city: address?.city || "",
+      state: address?.state || "",
+      postalCode: address?.postal_code || "",
+      country: address?.country || "",
+    },
     status: "paid",
     stripeSessionId: session.id,
   });
@@ -204,7 +243,6 @@ export const fulfillCheckoutSession = async (session) => {
   try {
     await newOrder.save();
   } catch (saveError) {
-    // Handle concurrent webhook + redirect callback safely
     if (saveError.code === 11000) {
       const duplicateOrder = await Order.findOne({
         stripeSessionId: session.id,
@@ -216,12 +254,18 @@ export const fulfillCheckoutSession = async (session) => {
     throw saveError;
   }
 
-  // Clear the customer's server-side cart once the order is recorded
   await User.findByIdAndUpdate(userId, { $set: { cartItems: [] } });
 
-  // Only grant the loyalty gift coupon AFTER payment actually succeeds
-  if ((session.amount_total || 0) >= GIFT_COUPON_THRESHOLD_PENCE) {
-    await createNewCoupon(userId);
+  const settings = await getOrCreateStoreSettings();
+  const thresholdMinor = Math.round(
+    (settings.rewardCouponThreshold || 0) * 100
+  );
+  if (
+    settings.rewardCouponEnabled &&
+    thresholdMinor > 0 &&
+    (session.amount_total || 0) >= thresholdMinor
+  ) {
+    await createNewCoupon(userId, settings.rewardCouponDiscount || 10);
   }
 
   return { order: newOrder, alreadyProcessed: false };
@@ -259,6 +303,7 @@ export const checkoutSuccess = async (req, res) => {
       message: "Payment confirmed and order recorded.",
       orderId: order._id,
       totalAmount: order.totalAmount,
+      currency: order.currency,
     });
   } catch (error) {
     console.error("Error processing successful checkout:", error.message);
@@ -311,13 +356,13 @@ async function createStripeCoupon(stripe, discountPercentage) {
   return coupon.id;
 }
 
-async function createNewCoupon(userId) {
+async function createNewCoupon(userId, discountPercentage = 10) {
   await Coupon.findOneAndDelete({ userId });
 
   const randomSuffix = crypto.randomBytes(3).toString("hex").toUpperCase();
   const newCoupon = new Coupon({
-    code: `SPROUT${randomSuffix}`,
-    discountPercentage: 10,
+    code: `REWARD${randomSuffix}`,
+    discountPercentage,
     expirationDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
     userId,
   });

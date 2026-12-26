@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { UserPlus, Mail, Lock, User, ArrowRight, Loader } from "lucide-react";
 import { motion } from "framer-motion";
 import { useUserStore } from "../stores/useUserStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 
 const SignUpPage = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +14,7 @@ const SignUpPage = () => {
   });
 
   const { signup, loading } = useUserStore();
+  const { settings } = useStoreSettingsStore();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -31,8 +33,7 @@ const SignUpPage = () => {
           Create Your Account
         </h1>
         <p className="mt-2 text-sm text-bark-muted">
-          Join Little Sprouts &amp; Co to save your basket and earn wellbeing
-          rewards.
+          Join {settings.storeName} to save your basket and access rewards.
         </p>
       </motion.div>
 

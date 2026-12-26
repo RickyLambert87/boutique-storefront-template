@@ -4,6 +4,7 @@ import {
   getFeaturedProducts,
   getProductById,
   createProduct,
+  updateProduct,
   deleteProduct,
   getRecommendedProducts,
   getProductsByCategory,
@@ -24,6 +25,13 @@ router.post(
   protectRoute,
   adminRoute,
   createProduct
+);
+router.put(
+  "/:id",
+  express.json({ limit: "10mb" }),
+  protectRoute,
+  adminRoute,
+  updateProduct
 );
 router.patch("/:id", protectRoute, adminRoute, toggleFeaturedProduct);
 router.delete("/:id", protectRoute, adminRoute, deleteProduct);

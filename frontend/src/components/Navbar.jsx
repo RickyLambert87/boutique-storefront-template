@@ -9,11 +9,13 @@ import {
 import { Link } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 
 const Navbar = () => {
   const { user, logout } = useUserStore();
   const isAdmin = user?.role === "admin";
   const { cart } = useCartStore();
+  const { settings } = useStoreSettingsStore();
 
   const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
@@ -23,13 +25,21 @@ const Navbar = () => {
         <div className="flex flex-wrap justify-between items-center gap-y-2.5 gap-x-4">
           <Link
             to="/"
-            className="flex items-center gap-2 text-bark hover:text-sage-deep transition-colors"
+            className="flex items-center gap-2.5 text-bark hover:text-sage-deep transition-colors"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-sage-deep text-surface shadow-sm shrink-0">
-              <Sprout size={19} aria-hidden="true" />
-            </span>
+            {settings.logoUrl ? (
+              <img
+                src={settings.logoUrl}
+                alt={`${settings.storeName} logo`}
+                className="h-9 w-9 rounded-full object-cover border border-stone/80 bg-surface shrink-0"
+              />
+            ) : (
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-sage-deep text-surface shadow-sm shrink-0">
+                <Sprout size={19} aria-hidden="true" />
+              </span>
+            )}
             <span className="font-serif text-xl sm:text-3xl font-semibold tracking-tight">
-              Little Sprouts &amp; Co
+              {settings.storeName}
             </span>
           </Link>
 

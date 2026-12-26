@@ -1,35 +1,37 @@
 /** @type {import('tailwindcss').Config} */
+const withOpacity = (varName) => `rgb(var(${varName}) / <alpha-value>)`;
+
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
   theme: {
     extend: {
       colors: {
-        linen: "#f7f4ee",
-        surface: "#fffdf9",
-        oat: "#ede9df",
-        stone: "#d3d1c4",
+        linen: withOpacity("--color-linen"),
+        surface: withOpacity("--color-surface"),
+        oat: withOpacity("--color-oat"),
+        stone: withOpacity("--color-stone"),
         sage: {
-          soft: "#eef0e6",
-          DEFAULT: "#8c8f70",
-          deep: "#586349",
-          hover: "#46503a",
+          soft: withOpacity("--color-sage-soft"),
+          DEFAULT: withOpacity("--color-sage"),
+          deep: withOpacity("--color-sage-deep"),
+          hover: withOpacity("--color-sage-hover"),
         },
         bark: {
-          DEFAULT: "#3d3129",
-          muted: "#5c4e43",
-          subtle: "#6f6055",
+          DEFAULT: withOpacity("--color-bark"),
+          muted: withOpacity("--color-bark-muted"),
+          subtle: withOpacity("--color-bark-subtle"),
         },
-        espresso: "#483b32",
+        espresso: withOpacity("--color-espresso"),
         sand: {
-          soft: "#f4eadc",
-          DEFAULT: "#cfb18e",
-          deep: "#9c7b56",
+          soft: withOpacity("--color-sand-soft"),
+          DEFAULT: withOpacity("--color-sand"),
+          deep: withOpacity("--color-sand-deep"),
         },
-        clay: "#a2958f",
+        clay: withOpacity("--color-clay"),
         terracotta: {
-          soft: "#faeae8",
-          DEFAULT: "#a63d2f",
-          hover: "#8c3125",
+          soft: withOpacity("--color-terracotta-soft"),
+          DEFAULT: withOpacity("--color-terracotta"),
+          hover: withOpacity("--color-terracotta-hover"),
         },
       },
       fontFamily: {
@@ -43,8 +45,8 @@ export default {
         ],
       },
       boxShadow: {
-        soft: "0 8px 28px -12px rgba(72, 59, 50, 0.12)",
-        card: "0 2px 12px -4px rgba(72, 59, 50, 0.08)",
+        soft: "0 8px 28px -12px rgba(45, 38, 32, 0.14)",
+        card: "0 2px 12px -4px rgba(45, 38, 32, 0.08)",
       },
     },
   },

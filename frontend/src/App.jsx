@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster } from "react-hot-toast";
 
 import HomePage from "./pages/HomePage";
@@ -9,22 +9,26 @@ import CategoryPage from "./pages/CategoryPage";
 import CartPage from "./pages/CartPage";
 import PurchaseSuccessPage from "./pages/PurchaseSuccessPage";
 import PurchaseCancelPage from "./pages/PurchaseCancelPage";
+import PoliciesPage from "./pages/PoliciesPage";
 import NotFoundPage from "./pages/NotFoundPage";
-
-const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 import Navbar from "./components/Navbar";
 import LoadingSpinner from "./components/LoadingSpinner";
 import { useUserStore } from "./stores/useUserStore";
 import { useCartStore } from "./stores/useCartStore";
+import { useStoreSettingsStore } from "./stores/useStoreSettingsStore";
+
+const AdminPage = lazy(() => import("./pages/AdminPage"));
 
 function App() {
   const { user, checkAuth, checkingAuth } = useUserStore();
   const { getCartItems, clearCart } = useCartStore();
+  const { settings, fetchSettings } = useStoreSettingsStore();
 
   useEffect(() => {
+    fetchSettings();
     checkAuth();
-  }, [checkAuth]);
+  }, [fetchSettings, checkAuth]);
 
   useEffect(() => {
     if (!user) {
@@ -39,10 +43,10 @@ function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-linen text-bark relative overflow-x-hidden">
-      {/* Subtle organic sunlit wash */}
+      {/* Subtle sunlit wash matching the active theme */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgba(207,177,142,0.22)_0%,rgba(140,143,112,0.08)_45%,transparent_80%)]"
+        className="pointer-events-none fixed inset-0 bg-[radial-gradient(ellipse_at_top,rgb(var(--color-sand)_/_0.22)_0%,rgb(var(--color-sage)_/_0.08)_45%,transparent_80%)]"
       />
 
       <Navbar />
@@ -71,6 +75,7 @@ function App() {
             }
           />
           <Route path="/category/:category" element={<CategoryPage />} />
+          <Route path="/policies" element={<PoliciesPage />} />
           <Route
             path="/cart"
             element={user ? <CartPage /> : <Navigate to="/login" />}
@@ -88,11 +93,42 @@ function App() {
       </main>
 
       <footer className="relative z-10 border-t border-stone/70 bg-surface/70 mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-bark-subtle">
-          <p className="font-serif text-base font-semibold text-bark">
-            Little Sprouts &amp; Co
-          </p>
-          <p>Natural health &amp; botanical wellbeing · Crafted in the UK</p>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-bark-subtle">
+          <div className="text-center md:text-left">
+            <p className="font-serif text-base font-semibold text-bark">
+              {settings.storeName}
+            </p>
+            {settings.footerText && <p className="mt-0.5">{settings.footerText}</p>}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link
+              to="/policies#delivery"
+              className="hover:text-sage-deep transition-colors"
+            >
+              Delivery
+            </Link>
+            <Link
+              to="/policies#returns"
+              className="hover:text-sage-deep transition-colors"
+            >
+              Returns
+            </Link>
+            <Link
+              to="/policies#privacy"
+              className="hover:text-sage-deep transition-colors"
+            >
+              Privacy
+            </Link>
+            {settings.contactEmail && (
+              <a
+                href={`mailto:${settings.contactEmail}`}
+                className="hover:text-sage-deep transition-colors"
+              >
+                {settings.contactEmail}
+              </a>
+            )}
+          </div>
         </div>
       </footer>
 
@@ -100,9 +136,9 @@ function App() {
         position="top-center"
         toastOptions={{
           style: {
-            background: "#fffdf9",
-            color: "#3d3129",
-            border: "1px solid #d3d1c4",
+            background: "rgb(var(--color-surface))",
+            color: "rgb(var(--color-bark))",
+            border: "1px solid rgb(var(--color-stone))",
             borderRadius: "12px",
             fontSize: "0.875rem",
           },

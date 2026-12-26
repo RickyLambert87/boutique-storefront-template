@@ -5,14 +5,16 @@ import { MoveRight, Loader } from "lucide-react";
 import { loadStripe } from "@stripe/stripe-js";
 import toast from "react-hot-toast";
 import { useCartStore } from "../stores/useCartStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 import axios from "../lib/axios";
-import { formatGBP } from "../lib/categories";
+import { formatMoney } from "../lib/themes";
 
 const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
 const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
 const OrderSummary = () => {
   const { total, subtotal, coupon, isCouponApplied, cart } = useCartStore();
+  const { settings } = useStoreSettingsStore();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
 
   const savings = Math.max(0, subtotal - total);
@@ -75,14 +77,16 @@ const OrderSummary = () => {
       <div className="space-y-3 text-sm">
         <dl className="flex items-center justify-between gap-4">
           <dt className="text-bark-muted">Subtotal</dt>
-          <dd className="font-medium text-bark">{formatGBP(subtotal)}</dd>
+          <dd className="font-medium text-bark">
+            {formatMoney(subtotal, settings.currency)}
+          </dd>
         </dl>
 
         {savings > 0 && (
           <dl className="flex items-center justify-between gap-4">
             <dt className="text-bark-muted">Savings</dt>
             <dd className="font-medium text-sage-deep">
-              -{formatGBP(savings)}
+              -{formatMoney(savings, settings.currency)}
             </dd>
           </dl>
         )}
@@ -98,7 +102,9 @@ const OrderSummary = () => {
 
         <dl className="flex items-center justify-between gap-4 border-t border-stone/80 pt-3 text-base">
           <dt className="font-bold text-bark">Total</dt>
-          <dd className="font-bold text-sage-deep">{formatGBP(total)}</dd>
+          <dd className="font-bold text-sage-deep">
+            {formatMoney(total, settings.currency)}
+          </dd>
         </dl>
       </div>
 

@@ -3,7 +3,8 @@ import { ShoppingBag, ChevronLeft, ChevronRight } from "lucide-react";
 import toast from "react-hot-toast";
 import { useCartStore } from "../stores/useCartStore";
 import { useUserStore } from "../stores/useUserStore";
-import { formatGBP } from "../lib/categories";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { formatMoney } from "../lib/themes";
 
 const FeaturedProducts = ({ featuredProducts }) => {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -11,6 +12,7 @@ const FeaturedProducts = ({ featuredProducts }) => {
 
   const { user } = useUserStore();
   const { addToCart } = useCartStore();
+  const { settings } = useStoreSettingsStore();
 
   useEffect(() => {
     const handleResize = () => {
@@ -43,6 +45,7 @@ const FeaturedProducts = ({ featuredProducts }) => {
   };
 
   const handleAddToCart = (product) => {
+    if (product.inStock === false) return;
     if (!user) {
       toast.error("Please log in to add items to your basket", {
         id: "login-required",
@@ -63,7 +66,7 @@ const FeaturedProducts = ({ featuredProducts }) => {
             Curated Picks
           </p>
           <h2 className="mt-1 font-serif text-4xl sm:text-5xl font-semibold text-bark">
-            Featured Remedies
+            Featured Products
           </h2>
         </div>
 
@@ -107,39 +110,56 @@ const FeaturedProducts = ({ featuredProducts }) => {
             transform: `translateX(-${clampedIndex * (100 / itemsPerPage)}%)`,
           }}
         >
-          {featuredProducts.map((product) => (
-            <div
-              key={product._id}
-              className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 flex-shrink-0 px-2"
-            >
-              <article className="flex flex-col h-full rounded-2xl border border-stone/80 bg-surface shadow-card overflow-hidden hover:shadow-soft transition-shadow">
-                <div className="overflow-hidden aspect-[4/3] bg-oat">
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    loading="lazy"
-                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="font-serif text-xl font-semibold text-bark">
-                    {product.name}
-                  </h3>
-                  <p className="mt-1 text-base font-semibold text-sage-deep mb-4">
-                    {formatGBP(product.price)}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => handleAddToCart(product)}
-                    className="mt-auto w-full min-h-[44px] rounded-full bg-sage-deep hover:bg-sage-hover text-surface text-sm font-medium py-2.5 px-4 transition-colors flex items-center justify-center gap-2"
-                  >
-                    <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                    <span>Add to Basket</span>
-                  </button>
-                </div>
-              </article>
-            </div>
-          ))}
+          {featuredProducts.map((product) => {
+            const isSoldOut = product.inStock === false;
+            return (
+              <div
+                key={product._id}
+                className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 flex-shrink-0 px-2"
+              >
+                <article className="flex flex-col h-full rounded-2xl border border-stone/80 bg-surface shadow-card overflow-hidden hover:shadow-soft transition-shadow">
+                  <div className="relative overflow-hidden aspect-[4/3] bg-oat">
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
+                      className={`w-full h-full object-cover transition-transform duration-500 ${
+                        isSoldOut
+                          ? "opacity-75 grayscale-[25%]"
+                          : "hover:scale-105"
+                      }`}
+                    />
+                    {isSoldOut && (
+                      <span className="absolute top-3 left-3 rounded-full bg-espresso/90 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-surface">
+                        Sold Out
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="font-serif text-xl font-semibold text-bark">
+                      {product.name}
+                    </h3>
+                    <p className="mt-1 text-base font-semibold text-sage-deep mb-4">
+                      {formatMoney(product.price, settings.currency)}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={isSoldOut}
+                      onClick={() => handleAddToCart(product)}
+                      className={`mt-auto w-full min-h-[44px] rounded-full text-sm font-medium py-2.5 px-4 transition-colors flex items-center justify-center gap-2 ${
+                        isSoldOut
+                          ? "bg-oat text-bark-subtle cursor-not-allowed border border-stone"
+                          : "bg-sage-deep hover:bg-sage-hover text-surface"
+                      }`}
+                    >
+                      <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                      <span>{isSoldOut ? "Sold Out" : "Add to Basket"}</span>
+                    </button>
+                  </div>
+                </article>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

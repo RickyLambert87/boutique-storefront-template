@@ -3,12 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import { useProductStore } from "../stores/useProductStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 import ProductCard from "../components/ProductCard";
 import LoadingSpinner from "../components/LoadingSpinner";
-import { getCategoryBySlug } from "../lib/categories";
+import { findCategoryBySlug } from "../lib/categories";
 
 const CategoryPage = () => {
   const { fetchProductsByCategory, products, loading } = useProductStore();
+  const { settings } = useStoreSettingsStore();
   const { category } = useParams();
 
   useEffect(() => {
@@ -17,10 +19,15 @@ const CategoryPage = () => {
     }
   }, [fetchProductsByCategory, category]);
 
-  const categoryInfo = getCategoryBySlug(category);
+  const categoryInfo = findCategoryBySlug(settings, category);
   const heading =
     categoryInfo?.name ||
-    (category ? category.charAt(0).toUpperCase() + category.slice(1) : "Shop");
+    (category
+      ? category
+          .split("-")
+          .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+          .join(" ")
+      : "Shop");
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -55,11 +62,11 @@ const CategoryPage = () => {
       ) : products.length === 0 ? (
         <div className="max-w-lg mx-auto rounded-2xl border border-stone/80 bg-surface p-10 text-center shadow-card">
           <h2 className="font-serif text-2xl font-semibold text-bark">
-            No remedies in this collection yet
+            No items in this collection yet
           </h2>
           <p className="mt-2 text-sm text-bark-muted">
-            We are preparing new small-batch products for this section. Browse
-            our full collection in the meantime.
+            New products are being added to this section. Explore the rest of{" "}
+            {settings.storeName} in the meantime.
           </p>
           <Link
             to={category === "all-products" ? "/" : "/category/all-products"}

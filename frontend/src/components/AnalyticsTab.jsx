@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Users, Package, ShoppingBag, PoundSterling } from "lucide-react";
+import { Users, Package, ShoppingBag, Coins } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -13,7 +13,8 @@ import {
 } from "recharts";
 import axios from "../lib/axios";
 import LoadingSpinner from "./LoadingSpinner";
-import { formatGBP } from "../lib/categories";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { formatMoney, getCurrencyMeta, THEME_PRESETS } from "../lib/themes";
 
 const AnalyticsTab = () => {
   const [analyticsData, setAnalyticsData] = useState({
@@ -25,6 +26,11 @@ const AnalyticsTab = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState(null);
   const [dailySalesData, setDailySalesData] = useState([]);
+
+  const { settings } = useStoreSettingsStore();
+  const currencyMeta = getCurrencyMeta(settings.currency);
+  const activeTheme =
+    THEME_PRESETS[settings.themePreset] || THEME_PRESETS.botanical;
 
   useEffect(() => {
     const fetchAnalyticsData = async () => {
@@ -76,8 +82,8 @@ const AnalyticsTab = () => {
         />
         <AnalyticsCard
           title="Total Revenue"
-          value={formatGBP(analyticsData.totalRevenue)}
-          icon={PoundSterling}
+          value={formatMoney(analyticsData.totalRevenue, settings.currency)}
+          icon={Coins}
         />
       </div>
 
@@ -88,25 +94,30 @@ const AnalyticsTab = () => {
         transition={{ duration: 0.3 }}
       >
         <h3 className="font-serif text-2xl font-semibold text-bark mb-4">
-          Last 7 Days — Orders &amp; Revenue (£)
+          Last 7 Days — Orders &amp; Revenue ({currencyMeta.symbol})
         </h3>
         <ResponsiveContainer width="100%" height={360}>
           <LineChart data={dailySalesData}>
             <CartesianGrid strokeDasharray="3 3" stroke="#d3d1c4" />
             <XAxis dataKey="date" stroke="#5c4e43" fontSize={12} />
-            <YAxis yAxisId="left" stroke="#586349" fontSize={12} allowDecimals={false} />
+            <YAxis
+              yAxisId="left"
+              stroke={activeTheme.chartPrimary}
+              fontSize={12}
+              allowDecimals={false}
+            />
             <YAxis
               yAxisId="right"
               orientation="right"
-              stroke="#9c7b56"
+              stroke={activeTheme.chartSecondary}
               fontSize={12}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#fffdf9",
-                borderColor: "#d3d1c4",
+                backgroundColor: "rgb(var(--color-surface))",
+                borderColor: "rgb(var(--color-stone))",
                 borderRadius: "12px",
-                color: "#3d3129",
+                color: "rgb(var(--color-bark))",
               }}
             />
             <Legend />
@@ -114,7 +125,7 @@ const AnalyticsTab = () => {
               yAxisId="left"
               type="monotone"
               dataKey="sales"
-              stroke="#586349"
+              stroke={activeTheme.chartPrimary}
               strokeWidth={2.5}
               activeDot={{ r: 6 }}
               name="Orders"
@@ -123,10 +134,10 @@ const AnalyticsTab = () => {
               yAxisId="right"
               type="monotone"
               dataKey="revenue"
-              stroke="#9c7b56"
+              stroke={activeTheme.chartSecondary}
               strokeWidth={2.5}
               activeDot={{ r: 6 }}
-              name="Revenue (£)"
+              name={`Revenue (${currencyMeta.symbol})`}
             />
           </LineChart>
         </ResponsiveContainer>

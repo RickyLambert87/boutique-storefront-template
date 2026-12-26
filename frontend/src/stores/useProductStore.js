@@ -30,6 +30,27 @@ export const useProductStore = create((set) => ({
     }
   },
 
+  updateProduct: async (productId, updates) => {
+    set({ loading: true, error: null });
+    try {
+      const res = await axios.put(`/products/${productId}`, updates);
+      set((prevState) => ({
+        products: prevState.products.map((product) =>
+          product._id === productId ? res.data : product
+        ),
+        loading: false,
+      }));
+      toast.success("Product updated");
+      return true;
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Failed to update product";
+      toast.error(message);
+      set({ loading: false, error: message });
+      return false;
+    }
+  },
+
   fetchAllProducts: async () => {
     set({ loading: true, error: null });
     try {

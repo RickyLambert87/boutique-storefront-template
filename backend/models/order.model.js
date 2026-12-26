@@ -42,6 +42,25 @@ const orderSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    customerName: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    customerEmail: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    shippingAddress: {
+      name: { type: String, trim: true, default: "" },
+      line1: { type: String, trim: true, default: "" },
+      line2: { type: String, trim: true, default: "" },
+      city: { type: String, trim: true, default: "" },
+      state: { type: String, trim: true, default: "" },
+      postalCode: { type: String, trim: true, default: "" },
+      country: { type: String, trim: true, default: "" },
+    },
     status: {
       type: String,
       enum: ["paid", "processing", "shipped", "delivered", "refunded"],

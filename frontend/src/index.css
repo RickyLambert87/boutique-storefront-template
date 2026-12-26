@@ -4,19 +4,30 @@
 
 @layer base {
   :root {
-    --surface-canvas: #f7f4ee;
-    --surface-card: #fffdf9;
-    --surface-muted: #ede9df;
-    --border-subtle: #d3d1c4;
-    --text-primary: #3d3129;
-    --text-secondary: #5c4e43;
-    --accent-sage: #586349;
-    --accent-sand: #cfb18e;
+    --color-linen: 247 244 238;
+    --color-surface: 255 253 249;
+    --color-oat: 237 233 223;
+    --color-stone: 211 209 196;
+    --color-sage-soft: 238 240 230;
+    --color-sage: 140 143 112;
+    --color-sage-deep: 88 99 73;
+    --color-sage-hover: 70 80 58;
+    --color-bark: 61 49 41;
+    --color-bark-muted: 92 78 67;
+    --color-bark-subtle: 111 96 85;
+    --color-espresso: 72 59 50;
+    --color-sand-soft: 244 234 220;
+    --color-sand: 207 177 142;
+    --color-sand-deep: 156 123 86;
+    --color-clay: 162 149 143;
+    --color-terracotta-soft: 250 234 232;
+    --color-terracotta: 166 61 47;
+    --color-terracotta-hover: 140 49 37;
   }
 
   html {
-    background-color: var(--surface-canvas);
-    color: var(--text-primary);
+    background-color: rgb(var(--color-linen));
+    color: rgb(var(--color-bark));
     font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
       "Segoe UI", sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -24,8 +35,8 @@
 
   body {
     margin: 0;
-    background-color: var(--surface-canvas);
-    color: var(--text-primary);
+    background-color: rgb(var(--color-linen));
+    color: rgb(var(--color-bark));
   }
 
   h1,
@@ -35,7 +46,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid #586349;
+    outline: 2px solid rgb(var(--color-sage-deep));
     outline-offset: 2px;
   }
 }

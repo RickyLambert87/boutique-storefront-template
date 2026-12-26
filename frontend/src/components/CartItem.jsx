@@ -1,9 +1,11 @@
 import { Minus, Plus, Trash2 } from "lucide-react";
 import { useCartStore } from "../stores/useCartStore";
-import { formatGBP } from "../lib/categories";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { formatMoney } from "../lib/themes";
 
 const CartItem = ({ item }) => {
   const { removeFromCart, updateQuantity } = useCartStore();
+  const { settings } = useStoreSettingsStore();
 
   const lineTotal = item.price * item.quantity;
 
@@ -63,11 +65,11 @@ const CartItem = ({ item }) => {
 
           <div className="text-right">
             <p className="text-base font-bold text-bark">
-              {formatGBP(lineTotal)}
+              {formatMoney(lineTotal, settings.currency)}
             </p>
             {item.quantity > 1 && (
               <p className="text-xs text-bark-subtle">
-                {formatGBP(item.price)} each
+                {formatMoney(item.price, settings.currency)} each
               </p>
             )}
           </div>

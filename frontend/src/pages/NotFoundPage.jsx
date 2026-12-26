@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft, Sprout } from "lucide-react";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 
 const NotFoundPage = () => {
+  const { settings } = useStoreSettingsStore();
+
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full rounded-2xl border border-stone/80 bg-surface p-8 text-center shadow-card">
@@ -12,11 +15,11 @@ const NotFoundPage = () => {
           404 · Page Not Found
         </p>
         <h1 className="mt-2 font-serif text-4xl font-semibold text-bark">
-          Lost in the Garden
+          Page Not Found
         </h1>
         <p className="mt-2 text-sm text-bark-muted">
           The page you were looking for could not be found. Let&apos;s bring you
-          back to the apothecary.
+          back to {settings.storeName}.
         </p>
         <Link
           to="/"

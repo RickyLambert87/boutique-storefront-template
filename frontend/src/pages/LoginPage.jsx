@@ -3,12 +3,14 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { LogIn, Mail, Lock, ArrowRight, Loader } from "lucide-react";
 import { useUserStore } from "../stores/useUserStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
   const { login, loading } = useUserStore();
+  const { settings } = useStoreSettingsStore();
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -107,7 +109,7 @@ const LoginPage = () => {
           </form>
 
           <p className="mt-6 text-center text-sm text-bark-muted">
-            New to Little Sprouts &amp; Co?{" "}
+            New to {settings.storeName}?{" "}
             <Link
               to="/signup"
               className="font-semibold text-sage-deep hover:text-sage-hover inline-flex items-center gap-1"

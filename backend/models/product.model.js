@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-import { PRODUCT_CATEGORIES } from "../lib/categories.js";
 
 const productSchema = new mongoose.Schema(
   {
@@ -27,10 +26,12 @@ const productSchema = new mongoose.Schema(
     category: {
       type: String,
       required: [true, "Category is required"],
-      enum: {
-        values: PRODUCT_CATEGORIES,
-        message: "Invalid product category",
-      },
+      trim: true,
+      lowercase: true,
+      match: [
+        /^[a-z0-9-]+$/,
+        "Category must be a valid slug (lowercase letters, numbers, and hyphens)",
+      ],
     },
     isFeatured: {
       type: Boolean,

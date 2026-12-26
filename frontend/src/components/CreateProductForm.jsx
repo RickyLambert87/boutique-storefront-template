@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import { PlusCircle, Upload, Loader } from "lucide-react";
 import toast from "react-hot-toast";
 import { useProductStore } from "../stores/useProductStore";
-import { ASSIGNABLE_CATEGORIES } from "../lib/categories";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
+import { getCurrencyMeta } from "../lib/themes";
 
 const INITIAL_PRODUCT = {
   name: "",
@@ -11,11 +12,16 @@ const INITIAL_PRODUCT = {
   price: "",
   category: "",
   image: "",
+  inStock: true,
 };
 
 const CreateProductForm = () => {
   const [newProduct, setNewProduct] = useState(INITIAL_PRODUCT);
   const { createProduct, loading } = useProductStore();
+  const { settings } = useStoreSettingsStore();
+
+  const categories = settings.categories || [];
+  const currencyMeta = getCurrencyMeta(settings.currency);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -98,7 +104,7 @@ const CreateProductForm = () => {
               setNewProduct({ ...newProduct, description: e.target.value })
             }
             rows="3"
-            placeholder="Describe key botanical ingredients and how it helps..."
+            placeholder="Describe key ingredients, sizing, or how to use it..."
             className="block w-full bg-linen border border-stone rounded-xl py-2.5 px-3.5 text-sm text-bark focus:bg-surface focus:outline-none focus:border-sage-deep"
             required
           />
@@ -110,7 +116,7 @@ const CreateProductForm = () => {
               htmlFor="price"
               className="block text-sm font-medium text-bark mb-1"
             >
-              Price (£ GBP)
+              Price ({currencyMeta.label})
             </label>
             <input
               type="number"
@@ -146,7 +152,7 @@ const CreateProductForm = () => {
               required
             >
               <option value="">Select a category</option>
-              {ASSIGNABLE_CATEGORIES.map((category) => (
+              {categories.map((category) => (
                 <option key={category.slug} value={category.slug}>
                   {category.name}
                 </option>
@@ -154,6 +160,20 @@ const CreateProductForm = () => {
             </select>
           </div>
         </div>
+
+        <label className="flex items-center gap-2.5 pt-1 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={newProduct.inStock}
+            onChange={(e) =>
+              setNewProduct({ ...newProduct, inStock: e.target.checked })
+            }
+            className="h-4 w-4 rounded border-stone accent-sage-deep"
+          />
+          <span className="text-sm text-bark">
+            In stock and available for customers to buy
+          </span>
+        </label>
 
         <div className="pt-1 flex flex-wrap items-center gap-4">
           <input

@@ -64,8 +64,7 @@ const EmptyCartUI = () => (
       Your basket is empty
     </h2>
     <p className="mt-2 text-sm text-bark-muted max-w-sm">
-      Explore our natural skincare, soothing sleep blends, and wellbeing gift
-      sets to add your first item.
+      Browse our collections to add your first item to your basket.
     </p>
     <Link
       className="mt-6 inline-flex min-h-[44px] items-center justify-center rounded-full bg-sage-deep px-6 py-2.5 text-sm font-semibold text-surface hover:bg-sage-hover transition-colors"

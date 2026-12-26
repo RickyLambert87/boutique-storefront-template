@@ -2,15 +2,17 @@ import { ArrowRight, CheckCircle2, AlertCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCartStore } from "../stores/useCartStore";
+import { useStoreSettingsStore } from "../stores/useStoreSettingsStore";
 import axios from "../lib/axios";
 import LoadingSpinner from "../components/LoadingSpinner";
-import { formatGBP } from "../lib/categories";
+import { formatMoney } from "../lib/themes";
 
 const PurchaseSuccessPage = () => {
   const [isProcessing, setIsProcessing] = useState(true);
   const [orderDetails, setOrderDetails] = useState(null);
   const [error, setError] = useState(null);
   const { clearCart } = useCartStore();
+  const { settings } = useStoreSettingsStore();
   const hasSubmittedRef = useRef(false);
 
   useEffect(() => {
@@ -25,6 +27,7 @@ const PurchaseSuccessPage = () => {
         setOrderDetails({
           orderId: res.data.orderId,
           totalAmount: res.data.totalAmount,
+          currency: res.data.currency,
         });
         clearCart({ syncServer: false });
       } catch (err) {
@@ -99,8 +102,8 @@ const PurchaseSuccessPage = () => {
         </h1>
 
         <p className="text-sm text-bark-muted text-center mb-6">
-          Your payment has been received and we are preparing your Little
-          Sprouts &amp; Co remedies with care.
+          Your payment has been received and we are preparing your{" "}
+          {settings.storeName} order with care.
         </p>
 
         <div className="bg-linen border border-stone/70 rounded-xl p-4 mb-6 space-y-2.5 text-sm">
@@ -112,12 +115,15 @@ const PurchaseSuccessPage = () => {
             <div className="flex items-center justify-between">
               <span className="text-bark-muted">Total paid</span>
               <span className="font-semibold text-sage-deep">
-                {formatGBP(orderDetails.totalAmount)}
+                {formatMoney(
+                  orderDetails.totalAmount,
+                  orderDetails.currency || settings.currency
+                )}
               </span>
             </div>
           )}
           <div className="flex items-center justify-between">
-            <span className="text-bark-muted">Estimated UK delivery</span>
+            <span className="text-bark-muted">Estimated delivery</span>
             <span className="font-semibold text-bark">3–5 working days</span>
           </div>
         </div>

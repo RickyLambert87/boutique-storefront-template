@@ -4,11 +4,12 @@ A full-stack natural health and botanical wellbeing online shop built with React
 
 ## What Is Included
 
-- **Storefront**: Botanical category pages (`All Products`, `Skincare`, `Immunity & Detox`, `Children's Wellbeing`, `Sleep Remedies`, `Our Best Sellers`, `Gift Bundles`) and a featured remedies carousel.
+- **White-Label Store Settings (`/secret-dashboard` → Store Settings)**: Change the shop name, browser tagline, logo upload, homepage hero banner, 5 curated colour themes (with live preview), custom categories & cover photos, store currency (`GBP £`, `EUR €`, `USD $`), shipping countries, loyalty coupon rules, and Delivery/Returns/Privacy policies — no code edits needed.
+- **Storefront & Policies (`/policies`)**: Dynamic category grid, featured products carousel, `In Stock` / `Sold Out` badges, responsive mobile navigation, and public Delivery, Returns, and Privacy policy sections.
 - **Accounts & Security**: `httpOnly` cookie authentication with 15-minute access tokens, 7-day hashed refresh tokens stored in MongoDB (no Redis required), Helmet security headers, and login/sign-up rate limiting.
-- **Basket & Coupons**: Persistent MongoDB shopping basket, expiry-checked discount codes, and £200+ reward coupons issued *only after verified payment*.
-- **Stripe Checkout (GBP)**: Server-verified product pricing from MongoDB, dynamic Stripe payment methods (Card, Apple Pay, Google Pay, PayPal, and Revolut Pay managed in your Stripe Dashboard), idempotent order recording, and a ready-to-wire Stripe webhook endpoint (`POST /api/payments/webhook`).
-- **Admin Dashboard (`/secret-dashboard`)**: Add or delete products with Cloudinary image uploads, star featured products for the homepage, and view 7-day order and revenue analytics.
+- **Basket & Coupons**: Persistent MongoDB shopping basket, expiry-checked discount codes, and configurable reward coupons issued *only after verified payment*.
+- **Stripe Checkout & Shipping**: Server-verified product pricing from MongoDB, stock validation before payment, Stripe Checkout shipping address collection, dynamic payment methods (Card, Apple Pay, Google Pay, PayPal, and Revolut Pay managed in your Stripe Dashboard), idempotent order recording, and a ready-to-wire Stripe webhook endpoint (`POST /api/payments/webhook`).
+- **Admin Dashboard (`/secret-dashboard`)**: 5 tabs — **Create Product**, **Products** (edit details/photos, toggle In Stock / Sold Out, toggle Featured, delete), **Orders** (view customer details, shipping address, ordered items, and update order status from Paid to Shipped/Delivered), **Store Settings**, and **Analytics**.
 
 ---
 
@@ -163,4 +164,4 @@ When you decide to take Little Sprouts & Co live with real payments:
 2. **Stripe Webhook**: Add a webhook endpoint in Stripe pointing to `https://your-domain.co.uk/api/payments/webhook` subscribed to `checkout.session.completed`, and paste its signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. **Production URL & Secrets**: Set `NODE_ENV=production`, `CLIENT_URL=https://your-domain.co.uk`, and fresh 32+ character `ACCESS_TOKEN_SECRET` / `REFRESH_TOKEN_SECRET` values.
 4. **Dependency Upgrades**: Upgrade `mongoose` (`8.x` -> `9.x`) and `react-router-dom` (`6.x` -> `7.x`) before public launch to clear the remaining major-version `npm audit` notices.
-5. **Store Policies & Emails**: Add your privacy policy, delivery/returns terms, customer order confirmation emails (triggered inside `fulfillCheckoutSession`), and stock tracking if required.
+5. **Store Policies & Emails**: Review and customise the editable Delivery, Returns, and Privacy text in **Admin → Store Settings**, and enable Stripe email receipts (or wire transactional emails inside `fulfillCheckoutSession`) before taking public orders.
