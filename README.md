@@ -1,6 +1,6 @@
-# Little Sprouts & Co
+# Boutique Storefront Template (Little Sprouts & Co Demo)
 
-A full-stack natural health and botanical wellbeing online shop built with React, Vite, Tailwind CSS, Express, MongoDB, Cloudinary, and Stripe.
+A reusable, white-label full-stack e-commerce storefront built with React, Vite, Tailwind CSS, Express, MongoDB, Cloudinary, and Stripe. Ships with Little Sprouts & Co defaults out of the box, and lets an Admin customise branding, logo, colour themes, categories, products, shipping, and store policies directly from `/secret-dashboard`.
 
 ## What Is Included
 
@@ -20,7 +20,7 @@ Use this if you only want to view the design, pages, and category images locally
 1. Open **Terminal** and move into the project folder:
 
 ```bash
-cd "/Users/home/Developer/Code Project/FInished /Finished Projects/Little-Sprouts-Co-main"
+cd "/Users/home/Developer/Code Project/Active/Boutique-Storefront-Template"
 ```
 
 2. Install the frontend packages (only needed the first time):
@@ -59,7 +59,7 @@ Open `http://127.0.0.1:4179` in your browser. Press `Ctrl + C` in Terminal when 
 ### Step 1: Open Terminal in the project folder
 
 ```bash
-cd "/Users/home/Developer/Code Project/FInished /Finished Projects/Little-Sprouts-Co-main"
+cd "/Users/home/Developer/Code Project/Active/Boutique-Storefront-Template"
 ```
 
 ### Step 2: Create your local `.env` files
@@ -124,21 +124,9 @@ Open `http://127.0.0.1:5173` in your browser. Press `Ctrl + C` in each terminal 
 
 ---
 
-## Switching Between Versions (Git Branches)
+## Original Version Reference
 
-Your untouched original snapshot is kept on `main`, while the fixed and redesigned version lives on `overhaul/fixes-and-brand`.
-
-Switch to the original version:
-
-```bash
-git checkout main
-```
-
-Switch back to the updated version:
-
-```bash
-git checkout overhaul/fixes-and-brand
-```
+The untouched original project snapshot lives separately at `/Users/home/Developer/Code Project/FInished /Finished Projects/Little-Sprouts-Co-main`.
 
 ---
 

@@ -1,7 +1,7 @@
 {
-  "name": "little-sprouts-co",
+  "name": "boutique-storefront-template",
   "version": "1.0.0",
-  "description": "Natural health & wellbeing e-commerce storefront (MERN + Stripe)",
+  "description": "White-label boutique e-commerce storefront template (MERN + Stripe)",
   "main": "backend/server.js",
   "scripts": {
     "dev": "nodemon backend/server.js",
