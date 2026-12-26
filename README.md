@@ -4,59 +4,146 @@ A full-stack natural health and botanical wellbeing online shop built with React
 
 ## What Is Included
 
-- **Storefront**: Curated botanical category pages (`All Products`, `Skincare`, `Immunity & Detox`, `Children's Wellbeing`, `Sleep Remedies`, `Our Best Sellers`, `Gift Bundles`) and a featured remedies carousel.
-- **Accounts & Security**: `httpOnly` cookie authentication with 15-minute access tokens, 7-day hashed refresh tokens stored in MongoDB (no Redis required), Helmet CSP headers, and auth rate limiting.
-- **Basket & Coupons**: Persistent MongoDB shopping basket, automatic £200+ reward coupons issued *only after verified payment*, and expiry-checked discount codes.
-- **Stripe Checkout (GBP)**: Server-verified product pricing from MongoDB, dynamic Stripe payment methods (Card, Apple Pay, Google Pay, PayPal, Revolut Pay managed in Stripe Dashboard), idempotent order recording, and a ready-to-wire Stripe webhook endpoint (`POST /api/payments/webhook`).
-- **Admin Dashboard (`/secret-dashboard`)**: Create/delete products with Cloudinary image uploads, feature products on the homepage, and view 7-day order & revenue analytics.
+- **Storefront**: Botanical category pages (`All Products`, `Skincare`, `Immunity & Detox`, `Children's Wellbeing`, `Sleep Remedies`, `Our Best Sellers`, `Gift Bundles`) and a featured remedies carousel.
+- **Accounts & Security**: `httpOnly` cookie authentication with 15-minute access tokens, 7-day hashed refresh tokens stored in MongoDB (no Redis required), Helmet security headers, and login/sign-up rate limiting.
+- **Basket & Coupons**: Persistent MongoDB shopping basket, expiry-checked discount codes, and £200+ reward coupons issued *only after verified payment*.
+- **Stripe Checkout (GBP)**: Server-verified product pricing from MongoDB, dynamic Stripe payment methods (Card, Apple Pay, Google Pay, PayPal, and Revolut Pay managed in your Stripe Dashboard), idempotent order recording, and a ready-to-wire Stripe webhook endpoint (`POST /api/payments/webhook`).
+- **Admin Dashboard (`/secret-dashboard`)**: Add or delete products with Cloudinary image uploads, star featured products for the homepage, and view 7-day order and revenue analytics.
 
-## Local Setup
+---
 
-### 1. Create your environment files
+## Option 1: Quick Frontend Preview (No Accounts or API Keys Needed)
 
-Copy the example files and fill in your own keys (never commit real `.env` files):
+Use this if you only want to view the design, pages, and category images locally without setting up MongoDB or Stripe.
 
-```bash
-cp .env.example .env
-```
+1. Open **Terminal** and move into the project folder:
 
 ```bash
-cp frontend/.env.example frontend/.env
+cd "/Users/home/Developer/Code Project/FInished /Finished Projects/Little-Sprouts-Co-main"
 ```
 
-### 2. Install dependencies
-
-```bash
-npm install
-```
+2. Install the frontend packages (only needed the first time):
 
 ```bash
 npm install --prefix frontend
 ```
 
-### 3. Run in development
+3. Build the frontend:
 
-Start the backend API in one terminal:
+```bash
+npm run build --prefix frontend
+```
+
+4. Start the local preview server:
+
+```bash
+npm run preview --prefix frontend -- --host 127.0.0.1 --port 4179
+```
+
+Open `http://127.0.0.1:4179` in your browser. Press `Ctrl + C` in Terminal when you want to stop the preview server.
+
+*Note: Without the backend running, product lists will show empty states and login/basket actions will not save.*
+
+---
+
+## Option 2: Run the Full App Locally (Frontend + Backend + Database)
+
+### Before you start
+
+- **Node.js** (v18 or newer) installed on your Mac.
+- **MongoDB** connection string (for example, a free MongoDB Atlas cluster).
+- **Cloudinary** account keys *(only needed when uploading product images in Admin)*.
+- **Stripe test key** (`sk_test_...`) *(only needed when testing Checkout)*.
+
+### Step 1: Open Terminal in the project folder
+
+```bash
+cd "/Users/home/Developer/Code Project/FInished /Finished Projects/Little-Sprouts-Co-main"
+```
+
+### Step 2: Create your local `.env` files
+
+Create the backend environment file:
+
+```bash
+cp .env.example .env
+```
+
+Create the frontend environment file:
+
+```bash
+cp frontend/.env.example frontend/.env
+```
+
+Open `.env` in your code editor and fill in `MONGO_URI`, `ACCESS_TOKEN_SECRET`, and `REFRESH_TOKEN_SECRET` (plus Cloudinary and Stripe keys whenever you are ready to test images and checkout).
+
+If you need two strong random strings for `ACCESS_TOKEN_SECRET` and `REFRESH_TOKEN_SECRET`, run this command twice and paste each result into `.env`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+### Step 3: Install dependencies
+
+Install backend packages:
+
+```bash
+npm install
+```
+
+Install frontend packages:
+
+```bash
+npm install --prefix frontend
+```
+
+### Step 4: Start the backend API (Terminal window 1)
 
 ```bash
 npm run dev
 ```
 
-Start the Vite frontend in a second terminal:
+Wait until you see `MongoDB connected` and `Server is running on http://127.0.0.1:5000`. Leave this terminal open.
+
+### Step 5: Start the frontend (Terminal window 2)
+
+Open a **second** Terminal window in the same project folder and run:
 
 ```bash
 npm run dev --prefix frontend
 ```
 
-Open `http://127.0.0.1:5173` in your browser.
+Open `http://127.0.0.1:5173` in your browser. Press `Ctrl + C` in each terminal window when finished.
 
-### 4. Create an Admin account
+### Step 6: Unlock the Admin Dashboard (Optional)
 
-Sign up normally on `/signup`, then update your user document in MongoDB (`users` collection) from `role: "customer"` to `role: "admin"`. Refresh the page and the **Admin** button will appear in the navigation bar.
+1. Sign up for an account on `http://127.0.0.1:5173/signup`.
+2. Open your MongoDB database (`users` collection) and change your user document from `role: "customer"` to `role: "admin"`.
+3. Refresh the browser — the **Admin** button will appear in the top navigation bar (`/secret-dashboard`).
+
+---
+
+## Switching Between Versions (Git Branches)
+
+Your untouched original snapshot is kept on `main`, while the fixed and redesigned version lives on `overhaul/fixes-and-brand`.
+
+Switch to the original version:
+
+```bash
+git checkout main
+```
+
+Switch back to the updated version:
+
+```bash
+git checkout overhaul/fixes-and-brand
+```
+
+---
 
 ## Production Build
 
-Build the frontend and run the Express server (which serves `frontend/dist` when `NODE_ENV=production`):
+Build the frontend and run the Express server (which serves `frontend/dist` automatically in production mode):
 
 ```bash
 npm run build
@@ -66,6 +153,8 @@ npm run build
 NODE_ENV=production npm start
 ```
 
+---
+
 ## Going Live Checklist
 
 When you decide to take Little Sprouts & Co live with real payments:
@@ -73,4 +162,5 @@ When you decide to take Little Sprouts & Co live with real payments:
 1. **Stripe Live Mode**: Swap `STRIPE_SECRET_KEY` to your live `sk_live_...` key and enable Card, Apple Pay, Google Pay, PayPal, and Revolut Pay under **Stripe Dashboard -> Settings -> Payment methods**.
 2. **Stripe Webhook**: Add a webhook endpoint in Stripe pointing to `https://your-domain.co.uk/api/payments/webhook` subscribed to `checkout.session.completed`, and paste its signing secret into `STRIPE_WEBHOOK_SECRET`.
 3. **Production URL & Secrets**: Set `NODE_ENV=production`, `CLIENT_URL=https://your-domain.co.uk`, and fresh 32+ character `ACCESS_TOKEN_SECRET` / `REFRESH_TOKEN_SECRET` values.
-4. **Before taking public orders**: Add your privacy policy, delivery/returns terms, customer order emails (e.g. Resend/Postmark triggered inside `fulfillCheckoutSession`), and stock tracking if needed.
+4. **Dependency Upgrades**: Upgrade `mongoose` (`8.x` -> `9.x`) and `react-router-dom` (`6.x` -> `7.x`) before public launch to clear the remaining major-version `npm audit` notices.
+5. **Store Policies & Emails**: Add your privacy policy, delivery/returns terms, customer order confirmation emails (triggered inside `fulfillCheckoutSession`), and stock tracking if required.
