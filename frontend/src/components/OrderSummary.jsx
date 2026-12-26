@@ -1,107 +1,135 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { useCartStore } from "../stores/useCartStore";
 import { Link } from "react-router-dom";
-import { MoveRight } from "lucide-react";
+import { MoveRight, Loader } from "lucide-react";
 import { loadStripe } from "@stripe/stripe-js";
+import toast from "react-hot-toast";
+import { useCartStore } from "../stores/useCartStore";
 import axios from "../lib/axios";
+import { formatGBP } from "../lib/categories";
 
-const stripePromise = loadStripe(
-  "pk_test_51KZYccCoOZF2UhtOwdXQl3vcizup20zqKqT9hVUIsVzsdBrhqbUI2fE0ZdEVLdZfeHjeyFXtqaNsyCJCmZWnjNZa00PzMAjlcL"
-);
+const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY;
+const stripePromise = publishableKey ? loadStripe(publishableKey) : null;
 
 const OrderSummary = () => {
   const { total, subtotal, coupon, isCouponApplied, cart } = useCartStore();
+  const [isCheckingOut, setIsCheckingOut] = useState(false);
 
-  const savings = subtotal - total;
-  const formattedSubtotal = subtotal.toFixed(2);
-  const formattedTotal = total.toFixed(2);
-  const formattedSavings = savings.toFixed(2);
+  const savings = Math.max(0, subtotal - total);
 
   const handlePayment = async () => {
-    const stripe = await stripePromise;
-    const res = await axios.post("/payments/create-checkout-session", {
-      products: cart,
-      couponCode: coupon ? coupon.code : null,
-    });
+    setIsCheckingOut(true);
+    try {
+      const res = await axios.post("/payments/create-checkout-session", {
+        products: cart.map((item) => ({
+          _id: item._id,
+          quantity: item.quantity,
+        })),
+        couponCode: isCouponApplied && coupon ? coupon.code : null,
+      });
 
-    const session = res.data;
-    const result = await stripe.redirectToCheckout({
-      sessionId: session.id,
-    });
+      const session = res.data;
 
-    if (result.error) {
-      console.error("Error:", result.error);
+      if (session.url) {
+        window.location.assign(session.url);
+        return;
+      }
+
+      if (!stripePromise) {
+        toast.error(
+          "Stripe checkout is not configured yet (missing VITE_STRIPE_PUBLISHABLE_KEY)"
+        );
+        setIsCheckingOut(false);
+        return;
+      }
+
+      const stripe = await stripePromise;
+      const result = await stripe.redirectToCheckout({
+        sessionId: session.id,
+      });
+
+      if (result.error) {
+        toast.error(result.error.message || "Unable to redirect to checkout");
+        setIsCheckingOut(false);
+      }
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message ||
+          "Checkout is unavailable right now. Please check your Stripe settings."
+      );
+      setIsCheckingOut(false);
     }
   };
 
   return (
     <motion.div
-      className="space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-4 shadow-sm sm:p-6"
-      initial={{ opacity: 0, y: 20 }}
+      className="space-y-5 rounded-2xl border border-stone/80 bg-surface p-5 shadow-card sm:p-6"
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5 }}
+      transition={{ duration: 0.3 }}
     >
-      <p className="text-xl font-semibold text-emerald-400">Order summary</p>
+      <h2 className="font-serif text-2xl font-semibold text-bark">
+        Order Summary
+      </h2>
 
-      <div className="space-y-4">
-        <div className="space-y-2">
+      <div className="space-y-3 text-sm">
+        <dl className="flex items-center justify-between gap-4">
+          <dt className="text-bark-muted">Subtotal</dt>
+          <dd className="font-medium text-bark">{formatGBP(subtotal)}</dd>
+        </dl>
+
+        {savings > 0 && (
           <dl className="flex items-center justify-between gap-4">
-            <dt className="text-base font-normal text-gray-300">
-              Original price
-            </dt>
-            <dd className="text-base font-medium text-white">
-              ${formattedSubtotal}
+            <dt className="text-bark-muted">Savings</dt>
+            <dd className="font-medium text-sage-deep">
+              -{formatGBP(savings)}
             </dd>
           </dl>
+        )}
 
-          {savings > 0 && (
-            <dl className="flex items-center justify-between gap-4">
-              <dt className="text-base font-normal text-gray-300">Savings</dt>
-              <dd className="text-base font-medium text-emerald-400">
-                -${formattedSavings}
-              </dd>
-            </dl>
-          )}
-
-          {coupon && isCouponApplied && (
-            <dl className="flex items-center justify-between gap-4">
-              <dt className="text-base font-normal text-gray-300">
-                Coupon ({coupon.code})
-              </dt>
-              <dd className="text-base font-medium text-emerald-400">
-                -{coupon.discountPercentage}%
-              </dd>
-            </dl>
-          )}
-          <dl className="flex items-center justify-between gap-4 border-t border-gray-600 pt-2">
-            <dt className="text-base font-bold text-white">Total</dt>
-            <dd className="text-base font-bold text-emerald-400">
-              ${formattedTotal}
+        {coupon && isCouponApplied && (
+          <dl className="flex items-center justify-between gap-4">
+            <dt className="text-bark-muted">Coupon ({coupon.code})</dt>
+            <dd className="font-medium text-sage-deep">
+              -{coupon.discountPercentage}%
             </dd>
           </dl>
-        </div>
+        )}
 
-        <motion.button
-          className="flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handlePayment}
+        <dl className="flex items-center justify-between gap-4 border-t border-stone/80 pt-3 text-base">
+          <dt className="font-bold text-bark">Total</dt>
+          <dd className="font-bold text-sage-deep">{formatGBP(total)}</dd>
+        </dl>
+      </div>
+
+      <button
+        type="button"
+        disabled={isCheckingOut || cart.length === 0}
+        onClick={handlePayment}
+        className="flex w-full min-h-[46px] items-center justify-center gap-2 rounded-full bg-sage-deep px-5 py-3 text-sm font-semibold text-surface hover:bg-sage-hover transition-colors disabled:opacity-60"
+      >
+        {isCheckingOut ? (
+          <>
+            <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />
+            <span>Redirecting to Stripe...</span>
+          </>
+        ) : (
+          <span>Proceed to Checkout</span>
+        )}
+      </button>
+
+      <div className="flex items-center justify-center gap-2 text-sm">
+        <span className="text-bark-subtle">or</span>
+        <Link
+          to="/category/all-products"
+          className="inline-flex items-center gap-1.5 font-medium text-sage-deep underline underline-offset-4 hover:text-sage-hover"
         >
-          Proceed to Checkout
-        </motion.button>
-
-        <div className="flex items-center justify-center gap-2">
-          <span className="text-sm font-normal text-gray-400">or</span>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-emerald-400 underline hover:text-emerald-300 hover:no-underline"
-          >
-            Continue Shopping
-            <MoveRight size={16} />
-          </Link>
-        </div>
+          <span>Continue Shopping</span>
+          <MoveRight size={15} aria-hidden="true" />
+        </Link>
       </div>
     </motion.div>
   );
 };
+
 export default OrderSummary;

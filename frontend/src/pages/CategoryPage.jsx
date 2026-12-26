@@ -1,49 +1,87 @@
 import { useEffect } from "react";
-import { useProductStore } from "../stores/useProductStore";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
+import { ArrowLeft } from "lucide-react";
+import { useProductStore } from "../stores/useProductStore";
 import ProductCard from "../components/ProductCard";
+import LoadingSpinner from "../components/LoadingSpinner";
+import { getCategoryBySlug } from "../lib/categories";
 
 const CategoryPage = () => {
-  const { fetchProductsByCategory, products } = useProductStore();
-
+  const { fetchProductsByCategory, products, loading } = useProductStore();
   const { category } = useParams();
 
   useEffect(() => {
-    fetchProductsByCategory(category);
+    if (category) {
+      fetchProductsByCategory(category);
+    }
   }, [fetchProductsByCategory, category]);
 
-  console.log("products:", products);
+  const categoryInfo = getCategoryBySlug(category);
+  const heading =
+    categoryInfo?.name ||
+    (category ? category.charAt(0).toUpperCase() + category.slice(1) : "Shop");
+
   return (
-    <div className="min-h-screen">
-      <div className="relative z-10 max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <motion.h1
-          className="text-center text-4xl sm:text-5xl font-bold text-emerald-400 mb-8"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="mb-8">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-bark-muted hover:text-sage-deep transition-colors"
         >
-          {category.charAt(0).toUpperCase() + category.slice(1)}
-        </motion.h1>
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>Back to Categories</span>
+        </Link>
+      </div>
 
+      <motion.div
+        className="text-center max-w-2xl mx-auto mb-12"
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        <h1 className="font-serif text-4xl sm:text-5xl font-semibold text-bark">
+          {heading}
+        </h1>
+        {categoryInfo?.description && (
+          <p className="mt-3 text-base text-bark-muted">
+            {categoryInfo.description}
+          </p>
+        )}
+      </motion.div>
+
+      {loading ? (
+        <LoadingSpinner fullScreen={false} />
+      ) : products.length === 0 ? (
+        <div className="max-w-lg mx-auto rounded-2xl border border-stone/80 bg-surface p-10 text-center shadow-card">
+          <h2 className="font-serif text-2xl font-semibold text-bark">
+            No remedies in this collection yet
+          </h2>
+          <p className="mt-2 text-sm text-bark-muted">
+            We are preparing new small-batch products for this section. Browse
+            our full collection in the meantime.
+          </p>
+          <Link
+            to={category === "all-products" ? "/" : "/category/all-products"}
+            className="mt-6 inline-flex items-center justify-center min-h-[44px] rounded-full bg-sage-deep hover:bg-sage-hover px-6 py-2.5 text-sm font-semibold text-surface transition-colors"
+          >
+            {category === "all-products" ? "Return Home" : "Browse All Products"}
+          </Link>
+        </div>
+      ) : (
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 justify-items-center"
-          initial={{ opacity: 0, y: 20 }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.2 }}
+          transition={{ duration: 0.3 }}
         >
-          {products?.length === 0 && (
-            <h2 className="text-3xl font-semibold text-gray-300 text-center col-span-full">
-              No products found
-            </h2>
-          )}
-
-          {products?.map((product) => (
+          {products.map((product) => (
             <ProductCard key={product._id} product={product} />
           ))}
         </motion.div>
-      </div>
+      )}
     </div>
   );
 };
+
 export default CategoryPage;

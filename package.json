@@ -1,15 +1,16 @@
 {
-  "name": "e-commerce-store",
+  "name": "little-sprouts-co",
   "version": "1.0.0",
-  "description": "",
+  "description": "Natural health & wellbeing e-commerce storefront (MERN + Stripe)",
   "main": "backend/server.js",
   "scripts": {
-    "dev":"nodemon backend/server.js",
-    "start": "node backend/server.js"
+    "dev": "nodemon backend/server.js",
+    "start": "node backend/server.js",
+    "build": "npm install && npm install --prefix frontend && npm run build --prefix frontend"
   },
   "keywords": [],
   "author": "",
-  "type":"module",
+  "type": "module",
   "license": "ISC",
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -17,7 +18,8 @@
     "cookie-parser": "^1.4.7",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
-    "ioredis": "^5.4.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.6",
     "stripe": "^17.6.0"

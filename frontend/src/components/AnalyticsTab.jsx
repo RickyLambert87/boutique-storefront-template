@@ -1,7 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import axios from "../lib/axios";
-import { Users, Package, ShoppingCart, DollarSign } from "lucide-react";
+import { Users, Package, ShoppingBag, PoundSterling } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -12,6 +11,9 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
+import axios from "../lib/axios";
+import LoadingSpinner from "./LoadingSpinner";
+import { formatGBP } from "../lib/categories";
 
 const AnalyticsTab = () => {
   const [analyticsData, setAnalyticsData] = useState({
@@ -21,6 +23,7 @@ const AnalyticsTab = () => {
     totalRevenue: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [dailySalesData, setDailySalesData] = useState([]);
 
   useEffect(() => {
@@ -28,9 +31,11 @@ const AnalyticsTab = () => {
       try {
         const response = await axios.get("/analytics");
         setAnalyticsData(response.data.analyticsData);
-        setDailySalesData(response.data.dailySalesData);
-      } catch (error) {
-        console.error("Error fetching analytics data:", error);
+        setDailySalesData(response.data.dailySalesData || []);
+      } catch (err) {
+        setError(
+          err.response?.data?.message || "Unable to load analytics right now"
+        );
       } finally {
         setIsLoading(false);
       }
@@ -40,66 +45,88 @@ const AnalyticsTab = () => {
   }, []);
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return <LoadingSpinner fullScreen={false} />;
+  }
+
+  if (error) {
+    return (
+      <div className="max-w-3xl mx-auto rounded-2xl border border-terracotta/30 bg-terracotta-soft p-6 text-center text-sm text-terracotta">
+        {error}
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div className="max-w-7xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
         <AnalyticsCard
-          title="Total Users"
-          value={analyticsData.users.toLocaleString()}
+          title="Total Customers"
+          value={analyticsData.users.toLocaleString("en-GB")}
           icon={Users}
-          color="from-emerald-500 to-teal-700"
         />
         <AnalyticsCard
           title="Total Products"
-          value={analyticsData.products.toLocaleString()}
+          value={analyticsData.products.toLocaleString("en-GB")}
           icon={Package}
-          color="from-emerald-500 to-green-700"
         />
         <AnalyticsCard
-          title="Total Sales"
-          value={analyticsData.totalSales.toLocaleString()}
-          icon={ShoppingCart}
-          color="from-emerald-500 to-cyan-700"
+          title="Total Orders"
+          value={analyticsData.totalSales.toLocaleString("en-GB")}
+          icon={ShoppingBag}
         />
         <AnalyticsCard
           title="Total Revenue"
-          value={`$${analyticsData.totalRevenue.toLocaleString()}`}
-          icon={DollarSign}
-          color="from-emerald-500 to-lime-700"
+          value={formatGBP(analyticsData.totalRevenue)}
+          icon={PoundSterling}
         />
       </div>
+
       <motion.div
-        className="bg-gray-800/60 rounded-lg p-6 shadow-lg"
-        initial={{ opacity: 0, y: 20 }}
+        className="bg-surface border border-stone/80 rounded-2xl p-6 shadow-card"
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.25 }}
+        transition={{ duration: 0.3 }}
       >
-        <ResponsiveContainer width="100%" height={400}>
+        <h3 className="font-serif text-2xl font-semibold text-bark mb-4">
+          Last 7 Days — Orders &amp; Revenue (£)
+        </h3>
+        <ResponsiveContainer width="100%" height={360}>
           <LineChart data={dailySalesData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" stroke="#D1D5DB" />
-            <YAxis yAxisId="left" stroke="#D1D5DB" />
-            <YAxis yAxisId="right" orientation="right" stroke="#D1D5DB" />
-            <Tooltip />
+            <CartesianGrid strokeDasharray="3 3" stroke="#d3d1c4" />
+            <XAxis dataKey="date" stroke="#5c4e43" fontSize={12} />
+            <YAxis yAxisId="left" stroke="#586349" fontSize={12} allowDecimals={false} />
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              stroke="#9c7b56"
+              fontSize={12}
+            />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: "#fffdf9",
+                borderColor: "#d3d1c4",
+                borderRadius: "12px",
+                color: "#3d3129",
+              }}
+            />
             <Legend />
             <Line
               yAxisId="left"
               type="monotone"
               dataKey="sales"
-              stroke="#10B981"
-              activeDot={{ r: 8 }}
-              name="Sales"
+              stroke="#586349"
+              strokeWidth={2.5}
+              activeDot={{ r: 6 }}
+              name="Orders"
             />
             <Line
               yAxisId="right"
               type="monotone"
               dataKey="revenue"
-              stroke="#3B82F6"
-              activeDot={{ r: 8 }}
-              name="Revenue"
+              stroke="#9c7b56"
+              strokeWidth={2.5}
+              activeDot={{ r: 6 }}
+              name="Revenue (£)"
             />
           </LineChart>
         </ResponsiveContainer>
@@ -107,24 +134,28 @@ const AnalyticsTab = () => {
     </div>
   );
 };
+
 export default AnalyticsTab;
 
-const AnalyticsCard = ({ title, value, icon: Icon, color }) => (
+const AnalyticsCard = ({ title, value, icon: Icon }) => (
   <motion.div
-    className={`bg-gray-800 rounded-lg p-6 shadow-lg overflow-hidden relative ${color}`}
-    initial={{ opacity: 0, y: 20 }}
+    className="bg-surface border border-stone/80 rounded-2xl p-5 shadow-card overflow-hidden relative"
+    initial={{ opacity: 0, y: 12 }}
     animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: 0.5 }}
+    transition={{ duration: 0.3 }}
   >
-    <div className="flex justify-between items-center">
-      <div className="z-10">
-        <p className="text-emerald-300 text-sm mb-1 font-semibold">{title}</p>
-        <h3 className="text-white text-3xl font-bold">{value}</h3>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-bark-muted text-xs font-semibold uppercase tracking-wider">
+          {title}
+        </p>
+        <h3 className="mt-2 font-serif text-bark text-3xl font-bold">
+          {value}
+        </h3>
       </div>
-    </div>
-    <div className="absolute inset-0 bg-gradient-to-br from-emerald-600 to-emerald-900 opacity-30" />
-    <div className="absolute -bottom-4 -right-4 text-emerald-800 opacity-50">
-      <Icon className="h-32 w-32" />
+      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-sage-soft text-sage-deep">
+        <Icon className="h-5 w-5" aria-hidden="true" />
+      </span>
     </div>
   </motion.div>
 );

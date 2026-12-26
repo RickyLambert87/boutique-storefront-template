@@ -5,19 +5,28 @@ export const getCoupon = async (req, res) => {
     const coupon = await Coupon.findOne({
       userId: req.user._id,
       isActive: true,
+      expirationDate: { $gt: new Date() },
     });
-    res.json(coupon || null);
+    return res.json(coupon || null);
   } catch (error) {
-    console.log("Error in getCoupon controller", error.message);
-    res.status(500).json({ message: "Server error", error: error.message });
+    console.error("Error in getCoupon controller:", error.message);
+    return res.status(500).json({ message: "Failed to load coupon" });
   }
 };
 
 export const validateCoupon = async (req, res) => {
   try {
-    const { code } = req.body;
+    const code =
+      typeof req.body.code === "string"
+        ? req.body.code.trim().toUpperCase()
+        : "";
+
+    if (!code) {
+      return res.status(400).json({ message: "Please enter a coupon code" });
+    }
+
     const coupon = await Coupon.findOne({
-      code: code,
+      code,
       userId: req.user._id,
       isActive: true,
     });
@@ -29,16 +38,16 @@ export const validateCoupon = async (req, res) => {
     if (coupon.expirationDate < new Date()) {
       coupon.isActive = false;
       await coupon.save();
-      return res.status(404).json({ message: "Coupon expired" });
+      return res.status(400).json({ message: "Coupon has expired" });
     }
 
-    res.json({
+    return res.json({
       message: "Coupon is valid",
       code: coupon.code,
       discountPercentage: coupon.discountPercentage,
     });
   } catch (error) {
-    console.log("Error in validateCoupon controller", error.message);
-    res.status(500).json({ message: "Server error", error: error.message });
+    console.error("Error in validateCoupon controller:", error.message);
+    return res.status(500).json({ message: "Failed to validate coupon" });
   }
 };

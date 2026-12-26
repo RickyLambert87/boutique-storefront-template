@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { Tag } from "lucide-react";
 import { useCartStore } from "../stores/useCartStore";
 
 const GiftCouponCard = () => {
@@ -12,90 +13,84 @@ const GiftCouponCard = () => {
   }, [getMyCoupon]);
 
   useEffect(() => {
-    if (coupon) setUserInputCode(coupon.code);
+    if (coupon?.code) {
+      setUserInputCode(coupon.code);
+    }
   }, [coupon]);
 
-  const handleApplyCoupon = () => {
-    if (!userInputCode) return;
-    applyCoupon(userInputCode);
+  const handleApplyCoupon = (e) => {
+    e.preventDefault();
+    if (!userInputCode.trim()) return;
+    applyCoupon(userInputCode.trim());
   };
 
-  const handleRemoveCoupon = async () => {
-    await removeCoupon();
-    setUserInputCode("");
+  const handleRemoveCoupon = () => {
+    removeCoupon();
+    setUserInputCode(coupon?.code || "");
   };
 
   return (
     <motion.div
-      className="space-y-4 rounded-lg border border-gray-700 bg-gray-800 p-4 shadow-sm sm:p-6"
-      initial={{ opacity: 0, y: 20 }}
+      className="space-y-4 rounded-2xl border border-stone/80 bg-surface p-5 shadow-card sm:p-6"
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, delay: 0.2 }}
+      transition={{ duration: 0.3, delay: 0.1 }}
     >
-      <div className="space-y-4">
-        <div>
-          <label
-            htmlFor="voucher"
-            className="mb-2 block text-sm font-medium text-gray-300"
-          >
-            Do you have a voucher or gift card?
-          </label>
-          <input
-            type="text"
-            id="voucher"
-            className="block w-full rounded-lg border border-gray-600 bg-gray-700 
-            p-2.5 text-sm text-white placeholder-gray-400 focus:border-emerald-500 
-            focus:ring-emerald-500"
-            placeholder="Enter code here"
-            value={userInputCode}
-            onChange={(e) => setUserInputCode(e.target.value)}
-            required
-          />
-        </div>
+      <form onSubmit={handleApplyCoupon} className="space-y-3">
+        <label
+          htmlFor="voucher"
+          className="block text-sm font-medium text-bark"
+        >
+          Have a voucher or gift code?
+        </label>
+        <input
+          type="text"
+          id="voucher"
+          className="block w-full min-h-[44px] rounded-xl border border-stone bg-linen px-3.5 py-2.5 text-sm text-bark placeholder-bark-subtle focus:border-sage-deep focus:bg-surface focus:outline-none"
+          placeholder="Enter code here"
+          value={userInputCode}
+          onChange={(e) => setUserInputCode(e.target.value)}
+        />
 
-        <motion.button
-          type="button"
-          className="flex w-full items-center justify-center rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-300"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          onClick={handleApplyCoupon}
+        <button
+          type="submit"
+          className="flex w-full min-h-[44px] items-center justify-center rounded-full bg-espresso px-5 py-2.5 text-sm font-medium text-surface hover:bg-bark transition-colors"
         >
           Apply Code
-        </motion.button>
-      </div>
+        </button>
+      </form>
+
       {isCouponApplied && coupon && (
-        <div className="mt-4">
-          <h3 className="text-lg font-medium text-gray-300">Applied Coupon</h3>
+        <div className="rounded-xl border border-sage/40 bg-sage-soft p-3.5 space-y-2.5">
+          <div className="flex items-center gap-2 text-sm font-semibold text-sage-deep">
+            <Tag size={15} aria-hidden="true" />
+            <span>
+              Applied: {coupon.code} ({coupon.discountPercentage}% off)
+            </span>
+          </div>
 
-          <p className="mt-2 text-sm text-gray-400">
-            {coupon.code} - {coupon.discountPercentage}% off
-          </p>
-
-          <motion.button
+          <button
             type="button"
-            className="mt-2 flex w-full items-center justify-center rounded-lg bg-red-600 
-            px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700 focus:outline-none
-             focus:ring-4 focus:ring-red-300"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
             onClick={handleRemoveCoupon}
+            className="w-full min-h-[40px] rounded-full border border-terracotta/40 bg-surface px-4 py-1.5 text-xs font-semibold text-terracotta hover:bg-terracotta-soft transition-colors"
           >
             Remove Coupon
-          </motion.button>
+          </button>
         </div>
       )}
 
-      {coupon && (
-        <div className="mt-4">
-          <h3 className="text-lg font-medium text-gray-300">
-            Your Available Coupon:
-          </h3>
-          <p className="mt-2 text-sm text-gray-400">
-            {coupon.code} - {coupon.discountPercentage}% off
+      {!isCouponApplied && coupon && (
+        <div className="rounded-xl border border-sand bg-sand-soft/70 p-3.5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-bark-muted">
+            Your Available Reward
+          </p>
+          <p className="mt-1 text-sm font-medium text-bark">
+            {coupon.code} — {coupon.discountPercentage}% off your next order
           </p>
         </div>
       )}
     </motion.div>
   );
 };
+
 export default GiftCouponCard;

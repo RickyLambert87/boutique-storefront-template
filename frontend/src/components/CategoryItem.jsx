@@ -1,26 +1,37 @@
 import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 
 const CategoryItem = ({ category }) => {
   return (
-    <div className="relative overflow-hidden h-96 w-full rounded-lg group">
-      <Link to={"/category" + category.href}>
-        <div className="w-full h-full cursor-pointer">
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-gray-900 opacity-50 z-10" />
-          <img
-            src={category.imageUrl}
-            alt={category.name}
-            className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-            loading="lazy"
-          />
-          <div className="absolute bottom-0 left-0 right-0 p-4 z-20">
-            <h3 className="text-white text-2xl font-bold mb-2">
-              {category.name}
-            </h3>
-            <p className="text-gray-200 text-sm">Explore {category.name}</p>
-          </div>
+    <Link
+      to={`/category/${category.slug}`}
+      className="group relative block overflow-hidden rounded-2xl border border-stone/70 bg-oat aspect-[4/3] shadow-card hover:shadow-soft transition-shadow duration-300"
+    >
+      <img
+        src={category.imageUrl}
+        alt={category.name}
+        className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        loading="lazy"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-espresso/20 to-transparent" />
+
+      <div className="absolute inset-x-0 bottom-0 p-5 flex items-end justify-between gap-3">
+        <div>
+          <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-surface leading-tight">
+            {category.name}
+          </h3>
+          <p className="mt-1 text-sm text-linen/90 line-clamp-2">
+            {category.description}
+          </p>
         </div>
-      </Link>
-    </div>
+        <span
+          aria-hidden="true"
+          className="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface/90 text-bark group-hover:bg-sage-deep group-hover:text-surface transition-colors"
+        >
+          <ArrowUpRight size={18} />
+        </span>
+      </div>
+    </Link>
   );
 };
 

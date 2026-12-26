@@ -16,13 +16,13 @@ router.get("/", protectRoute, adminRoute, async (req, res) => {
 
     const dailySalesData = await getDailySalesData(startDate, endDate);
 
-    res.json({
+    return res.json({
       analyticsData,
       dailySalesData,
     });
   } catch (error) {
-    console.log("Error in analytics route", error.message);
-    res.status(500).json({ message: "Server error", error: error.message });
+    console.error("Error in analytics route:", error.message);
+    return res.status(500).json({ message: "Failed to load analytics data" });
   }
 });
 

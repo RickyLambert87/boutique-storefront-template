@@ -14,6 +14,9 @@ const orderSchema = new mongoose.Schema(
           ref: "Product",
           required: true,
         },
+        name: {
+          type: String,
+        },
         quantity: {
           type: Number,
           required: true,
@@ -31,9 +34,23 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    currency: {
+      type: String,
+      default: "gbp",
+    },
+    couponCode: {
+      type: String,
+      default: null,
+    },
+    status: {
+      type: String,
+      enum: ["paid", "processing", "shipped", "delivered", "refunded"],
+      default: "paid",
+    },
     stripeSessionId: {
       type: String,
       unique: true,
+      sparse: true,
     },
   },
   { timestamps: true }

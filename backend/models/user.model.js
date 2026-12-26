@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, "Name is required"],
+      trim: true,
+      maxlength: [80, "Name cannot exceed 80 characters"],
     },
     email: {
       type: String,
@@ -13,21 +15,37 @@ const userSchema = new mongoose.Schema(
       unique: true,
       lowercase: true,
       trim: true,
+      match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Please provide a valid email address"],
     },
     password: {
       type: String,
       required: [true, "Password is required"],
-      minlength: [6, "Password must be at least 6 characters"],
+      minlength: [8, "Password must be at least 8 characters"],
     },
     cartItems: [
       {
         quantity: {
           type: Number,
+          required: true,
+          min: 1,
           default: 1,
         },
         product: {
           type: mongoose.Schema.Types.ObjectId,
           ref: "Product",
+          required: true,
+        },
+      },
+    ],
+    refreshTokens: [
+      {
+        tokenHash: {
+          type: String,
+          required: true,
+        },
+        expiresAt: {
+          type: Date,
+          required: true,
         },
       },
     ],
@@ -40,8 +58,6 @@ const userSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-// Pre-save hook to hash password before saving to database
-
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
@@ -53,10 +69,10 @@ userSchema.pre("save", async function (next) {
     next(error);
   }
 });
-// john 123456
-// 123456 -> invalid credentials
+
 userSchema.methods.comparePassword = async function (password) {
   return bcrypt.compare(password, this.password);
 };
+
 const User = mongoose.model("User", userSchema);
 export default User;

@@ -1,6 +1,15 @@
 import Stripe from "stripe";
-import dotenv from "dotenv";
 
-dotenv.config();
+let stripeClient = null;
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+export const getStripe = () => {
+  if (!process.env.STRIPE_SECRET_KEY) {
+    throw new Error("Stripe is not configured: missing STRIPE_SECRET_KEY");
+  }
+
+  if (!stripeClient) {
+    stripeClient = new Stripe(process.env.STRIPE_SECRET_KEY);
+  }
+
+  return stripeClient;
+};

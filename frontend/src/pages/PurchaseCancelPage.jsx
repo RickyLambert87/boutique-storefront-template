@@ -1,41 +1,47 @@
-import { XCircle, ArrowLeft } from "lucide-react";
+import { XCircle, ArrowLeft, ShoppingBag } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 
 const PurchaseCancelPage = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
+    <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        className="max-w-md w-full bg-gray-800 rounded-lg shadow-xl overflow-hidden relative z-10"
+        transition={{ duration: 0.3 }}
+        className="max-w-md w-full bg-surface border border-stone/80 rounded-2xl shadow-soft overflow-hidden p-7 sm:p-8"
       >
-        <div className="p-6 sm:p-8">
-          <div className="flex justify-center">
-            <XCircle className="text-red-500 w-16 h-16 mb-4" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-center text-red-500 mb-2">
-            Purchase Cancelled
-          </h1>
-          <p className="text-gray-300 text-center mb-6">
-            Your order has been cancelled. No charges have been made.
-          </p>
-          <div className="bg-gray-700 rounded-lg p-4 mb-6">
-            <p className="text-sm text-gray-400 text-center">
-              If you encountered any issues during the checkout process, please
-              don&apos;t hesitate to contact our support team.
-            </p>
-          </div>
-          <div className="space-y-4">
-            <Link
-              to={"/"}
-              className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-bold py-2 px-4 rounded-lg transition duration-300 flex items-center justify-center"
-            >
-              <ArrowLeft className="mr-2" size={18} />
-              Return to Shop
-            </Link>
-          </div>
+        <div className="flex justify-center">
+          <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-terracotta-soft text-terracotta mb-4">
+            <XCircle className="w-9 h-9" aria-hidden="true" />
+          </span>
+        </div>
+
+        <h1 className="font-serif text-3xl sm:text-4xl font-semibold text-center text-bark mb-2">
+          Checkout Cancelled
+        </h1>
+
+        <p className="text-sm text-bark-muted text-center mb-6">
+          No payment has been taken and your items are still waiting safely in
+          your basket.
+        </p>
+
+        <div className="space-y-3">
+          <Link
+            to="/cart"
+            className="w-full min-h-[46px] bg-sage-deep hover:bg-sage-hover text-surface text-sm font-semibold py-2.5 px-5 rounded-full transition-colors flex items-center justify-center gap-2"
+          >
+            <ShoppingBag size={16} aria-hidden="true" />
+            <span>Return to Basket</span>
+          </Link>
+
+          <Link
+            to="/"
+            className="w-full min-h-[46px] border border-stone bg-linen hover:bg-oat text-bark text-sm font-semibold py-2.5 px-5 rounded-full transition-colors flex items-center justify-center gap-2"
+          >
+            <ArrowLeft size={16} aria-hidden="true" />
+            <span>Back to Shop</span>
+          </Link>
         </div>
       </motion.div>
     </div>

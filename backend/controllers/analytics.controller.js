@@ -3,17 +3,18 @@ import Product from "../models/product.model.js";
 import User from "../models/user.model.js";
 
 export const getAnalyticsData = async () => {
-  const totalUsers = await User.countDocuments();
-  const totalProducts = await Product.countDocuments();
-
-  const salesData = await Order.aggregate([
-    {
-      $group: {
-        _id: null, // it groups all documents together,
-        totalSales: { $sum: 1 },
-        totalRevenue: { $sum: "$totalAmount" },
+  const [totalUsers, totalProducts, salesData] = await Promise.all([
+    User.countDocuments(),
+    Product.countDocuments(),
+    Order.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalSales: { $sum: 1 },
+          totalRevenue: { $sum: "$totalAmount" },
+        },
       },
-    },
+    ]),
   ]);
 
   const { totalSales, totalRevenue } = salesData[0] || {
@@ -30,59 +31,65 @@ export const getAnalyticsData = async () => {
 };
 
 export const getDailySalesData = async (startDate, endDate) => {
-  try {
-    const dailySalesData = await Order.aggregate([
-      {
-        $match: {
-          createdAt: {
-            $gte: startDate,
-            $lte: endDate,
-          },
+  const dailySalesData = await Order.aggregate([
+    {
+      $match: {
+        createdAt: {
+          $gte: startDate,
+          $lte: endDate,
         },
       },
-      {
-        $group: {
-          _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
-          sales: { $sum: 1 },
-          revenue: { $sum: "$totalAmount" },
-        },
+    },
+    {
+      $group: {
+        _id: { $dateToString: { format: "%Y-%m-%d", date: "$createdAt" } },
+        sales: { $sum: 1 },
+        revenue: { $sum: "$totalAmount" },
       },
-      { $sort: { _id: 1 } },
-    ]);
+    },
+    { $sort: { _id: 1 } },
+  ]);
 
-    // example of dailySalesData
-    // [
-    // 	{
-    // 		_id: "2024-08-18",
-    // 		sales: 12,
-    // 		revenue: 1450.75
-    // 	},
-    // ]
+  const dateArray = getDatesInRange(startDate, endDate);
 
-    const dateArray = getDatesInRange(startDate, endDate);
-    // console.log(dateArray) // ['2024-08-18', '2024-08-19', ... ]
+  return dateArray.map((date) => {
+    const foundData = dailySalesData.find((item) => item._id === date);
 
-    return dateArray.map((date) => {
-      const foundData = dailySalesData.find((item) => item._id === date);
-
-      return {
-        date,
-        sales: foundData?.sales || 0,
-        revenue: foundData?.revenue || 0,
-      };
-    });
-  } catch (error) {
-    throw error;
-  }
+    return {
+      date,
+      sales: foundData?.sales || 0,
+      revenue: foundData?.revenue || 0,
+    };
+  });
 };
 
 function getDatesInRange(startDate, endDate) {
   const dates = [];
-  let currentDate = new Date(startDate);
+  // Step at UTC noon to stay immune to Daylight Saving Time shifts
+  const current = new Date(
+    Date.UTC(
+      startDate.getUTCFullYear(),
+      startDate.getUTCMonth(),
+      startDate.getUTCDate(),
+      12,
+      0,
+      0
+    )
+  );
+  const last = new Date(
+    Date.UTC(
+      endDate.getUTCFullYear(),
+      endDate.getUTCMonth(),
+      endDate.getUTCDate(),
+      12,
+      0,
+      0
+    )
+  );
 
-  while (currentDate <= endDate) {
-    dates.push(currentDate.toISOString().split("T")[0]);
-    currentDate.setDate(currentDate.getDate() + 1);
+  while (current <= last) {
+    dates.push(current.toISOString().split("T")[0]);
+    current.setUTCDate(current.getUTCDate() + 1);
   }
 
   return dates;

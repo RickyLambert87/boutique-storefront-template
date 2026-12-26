@@ -1,4 +1,11 @@
-import { ShoppingCart, UserPlus, LogIn, LogOut, Lock } from "lucide-react";
+import {
+  ShoppingBag,
+  UserPlus,
+  LogIn,
+  LogOut,
+  ShieldCheck,
+  Sprout,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
@@ -8,83 +15,92 @@ const Navbar = () => {
   const isAdmin = user?.role === "admin";
   const { cart } = useCartStore();
 
+  const totalItems = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
   return (
-    <header className="fixed top-0 left-0 w-full bg-gray-900 bg-opacity-90 backdrop-blur-md shadow-lg z-40 transition-all duration-300 border-b border-emerald-800">
-      <div className="container mx-auto px-4 py-3">
-        <div className="flex flex-wrap justify-between items-center">
+    <header className="sticky top-0 w-full bg-linen/95 backdrop-blur-md border-b border-stone/80 z-40">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+        <div className="flex flex-wrap justify-between items-center gap-y-2.5 gap-x-4">
           <Link
             to="/"
-            className="text-2xl font-bold text-emerald-400 items-center space-x-2 flex"
+            className="flex items-center gap-2 text-bark hover:text-sage-deep transition-colors"
           >
-            Little Spouts & Co
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-sage-deep text-surface shadow-sm shrink-0">
+              <Sprout size={19} aria-hidden="true" />
+            </span>
+            <span className="font-serif text-xl sm:text-3xl font-semibold tracking-tight">
+              Little Sprouts &amp; Co
+            </span>
           </Link>
 
-          <nav className="flex flex-wrap items-center gap-4">
+          <nav
+            aria-label="Main navigation"
+            className="flex flex-wrap items-center gap-1.5 sm:gap-3"
+          >
             <Link
-              to={"/"}
-              className="text-gray-300 hover:text-emerald-400 transition duration-300
-					 ease-in-out"
+              to="/"
+              className="px-2 py-2 text-sm font-medium text-bark-muted hover:text-sage-deep transition-colors"
             >
               Home
             </Link>
+
+            <Link
+              to="/category/all-products"
+              className="px-2 py-2 text-sm font-medium text-bark-muted hover:text-sage-deep transition-colors"
+            >
+              Shop All
+            </Link>
+
             {user && (
               <Link
-                to={"/cart"}
-                className="relative group text-gray-300 hover:text-emerald-400 transition duration-300 
-							ease-in-out"
+                to="/cart"
+                aria-label={`Shopping basket with ${totalItems} items`}
+                className="relative inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full text-sm font-medium text-bark hover:bg-oat transition-colors"
               >
-                <ShoppingCart
-                  className="inline-block mr-1 group-hover:text-emerald-400"
-                  size={20}
-                />
-                <span className="hidden sm:inline">Cart</span>
-                {cart.length > 0 && (
-                  <span
-                    className="absolute -top-2 -left-2 bg-emerald-500 text-white rounded-full px-2 py-0.5 
-									text-xs group-hover:bg-emerald-400 transition duration-300 ease-in-out"
-                  >
-                    {cart.length}
+                <ShoppingBag size={19} aria-hidden="true" />
+                <span className="hidden sm:inline">Basket</span>
+                {totalItems > 0 && (
+                  <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-sage-deep text-surface text-xs font-semibold">
+                    {totalItems}
                   </span>
                 )}
               </Link>
             )}
+
             {isAdmin && (
               <Link
-                className="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1 rounded-md font-medium
-								 transition duration-300 ease-in-out flex items-center"
-                to={"/secret-dashboard"}
+                to="/secret-dashboard"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-full bg-sand-soft border border-sand text-bark hover:bg-sand/40 text-sm font-medium transition-colors"
               >
-                <Lock className="inline-block mr-1" size={18} />
-                <span className="hidden sm:inline">Dashboard</span>
+                <ShieldCheck size={17} aria-hidden="true" />
+                <span className="hidden sm:inline">Admin</span>
               </Link>
             )}
 
             {user ? (
               <button
-                className="bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 
-						rounded-md flex items-center transition duration-300 ease-in-out"
-                onClick={logout}
+                type="button"
+                onClick={() => logout()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] rounded-full border border-stone bg-surface text-bark hover:bg-oat text-sm font-medium transition-colors"
               >
-                <LogOut size={18} />
-                <span className="hidden sm:inline ml-2">Log Out</span>
+                <LogOut size={17} aria-hidden="true" />
+                <span className="hidden sm:inline">Log Out</span>
               </button>
             ) : (
               <>
                 <Link
-                  to={"/signup"}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-4 
-									rounded-md flex items-center transition duration-300 ease-in-out"
+                  to="/login"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-full border border-stone bg-surface text-bark hover:bg-oat text-sm font-medium transition-colors"
                 >
-                  <UserPlus className="mr-2" size={18} />
-                  Sign Up
+                  <LogIn size={16} aria-hidden="true" />
+                  <span>Log In</span>
                 </Link>
                 <Link
-                  to={"/login"}
-                  className="bg-gray-700 hover:bg-gray-600 text-white py-2 px-4 
-									rounded-md flex items-center transition duration-300 ease-in-out"
+                  to="/signup"
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 min-h-[40px] sm:min-h-[44px] rounded-full bg-sage-deep hover:bg-sage-hover text-surface text-sm font-medium transition-colors shadow-sm"
                 >
-                  <LogIn className="mr-2" size={18} />
-                  Login
+                  <UserPlus size={16} aria-hidden="true" />
+                  <span>Sign Up</span>
                 </Link>
               </>
             )}
@@ -94,4 +110,5 @@ const Navbar = () => {
     </header>
   );
 };
+
 export default Navbar;

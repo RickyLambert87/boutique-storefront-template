@@ -1,66 +1,63 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { PlusCircle, Upload, Loader } from "lucide-react";
+import toast from "react-hot-toast";
 import { useProductStore } from "../stores/useProductStore";
+import { ASSIGNABLE_CATEGORIES } from "../lib/categories";
 
-const categories = [
-  "allproducts",
-  "skincare",
-  "immunity",
-  "children",
-  "sleep",
-  "bestsellers",
-  "bundles",
-];
+const INITIAL_PRODUCT = {
+  name: "",
+  description: "",
+  price: "",
+  category: "",
+  image: "",
+};
 
 const CreateProductForm = () => {
-  const [newProduct, setNewProduct] = useState({
-    name: "",
-    description: "",
-    price: "",
-    category: "",
-    image: "",
-  });
-
+  const [newProduct, setNewProduct] = useState(INITIAL_PRODUCT);
   const { createProduct, loading } = useProductStore();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    try {
-      await createProduct(newProduct);
-      setNewProduct({
-        name: "",
-        description: "",
-        price: "",
-        category: "",
-        image: "",
-      });
-    } catch {
-      console.log("error creating a product");
+    if (!newProduct.image) {
+      toast.error("Please upload a product image first");
+      return;
+    }
+
+    const created = await createProduct({
+      ...newProduct,
+      price: Number(newProduct.price),
+    });
+
+    if (created) {
+      setNewProduct(INITIAL_PRODUCT);
     }
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-      reader.onloadend = () => {
-        setNewProduct({ ...newProduct, image: reader.result });
-      };
-
-      reader.readAsDataURL(file); // base64
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error("Please choose an image smaller than 5 MB");
+      return;
     }
+
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setNewProduct((prev) => ({ ...prev, image: reader.result }));
+    };
+    reader.readAsDataURL(file);
   };
 
   return (
     <motion.div
-      className="bg-gray-800 shadow-lg rounded-lg p-8 mb-8 max-w-xl mx-auto"
-      initial={{ opacity: 0, y: 20 }}
+      className="bg-surface border border-stone/80 shadow-card rounded-2xl p-6 sm:p-8 mb-8 max-w-xl mx-auto"
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.8 }}
+      transition={{ duration: 0.3 }}
     >
-      <h2 className="text-2xl font-semibold mb-6 text-emerald-300">
+      <h2 className="font-serif text-3xl font-semibold mb-6 text-bark">
         Create New Product
       </h2>
 
@@ -68,7 +65,7 @@ const CreateProductForm = () => {
         <div>
           <label
             htmlFor="name"
-            className="block text-sm font-medium text-gray-300"
+            className="block text-sm font-medium text-bark mb-1"
           >
             Product Name
           </label>
@@ -80,9 +77,8 @@ const CreateProductForm = () => {
             onChange={(e) =>
               setNewProduct({ ...newProduct, name: e.target.value })
             }
-            className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm py-2
-						 px-3 text-white focus:outline-none focus:ring-2
-						focus:ring-emerald-500 focus:border-emerald-500"
+            placeholder="e.g. Chamomile Night Balm"
+            className="block w-full min-h-[44px] bg-linen border border-stone rounded-xl py-2.5 px-3.5 text-sm text-bark focus:bg-surface focus:outline-none focus:border-sage-deep"
             required
           />
         </div>
@@ -90,7 +86,7 @@ const CreateProductForm = () => {
         <div>
           <label
             htmlFor="description"
-            className="block text-sm font-medium text-gray-300"
+            className="block text-sm font-medium text-bark mb-1"
           >
             Description
           </label>
@@ -102,65 +98,64 @@ const CreateProductForm = () => {
               setNewProduct({ ...newProduct, description: e.target.value })
             }
             rows="3"
-            className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm
-						 py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 
-						 focus:border-emerald-500"
+            placeholder="Describe key botanical ingredients and how it helps..."
+            className="block w-full bg-linen border border-stone rounded-xl py-2.5 px-3.5 text-sm text-bark focus:bg-surface focus:outline-none focus:border-sage-deep"
             required
           />
         </div>
 
-        <div>
-          <label
-            htmlFor="price"
-            className="block text-sm font-medium text-gray-300"
-          >
-            Price
-          </label>
-          <input
-            type="number"
-            id="price"
-            name="price"
-            value={newProduct.price}
-            onChange={(e) =>
-              setNewProduct({ ...newProduct, price: e.target.value })
-            }
-            step="0.01"
-            className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md shadow-sm 
-						py-2 px-3 text-white focus:outline-none focus:ring-2 focus:ring-emerald-500
-						 focus:border-emerald-500"
-            required
-          />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label
+              htmlFor="price"
+              className="block text-sm font-medium text-bark mb-1"
+            >
+              Price (£ GBP)
+            </label>
+            <input
+              type="number"
+              id="price"
+              name="price"
+              min="0"
+              step="0.01"
+              value={newProduct.price}
+              onChange={(e) =>
+                setNewProduct({ ...newProduct, price: e.target.value })
+              }
+              placeholder="18.50"
+              className="block w-full min-h-[44px] bg-linen border border-stone rounded-xl py-2.5 px-3.5 text-sm text-bark focus:bg-surface focus:outline-none focus:border-sage-deep"
+              required
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="category"
+              className="block text-sm font-medium text-bark mb-1"
+            >
+              Category
+            </label>
+            <select
+              id="category"
+              name="category"
+              value={newProduct.category}
+              onChange={(e) =>
+                setNewProduct({ ...newProduct, category: e.target.value })
+              }
+              className="block w-full min-h-[44px] bg-linen border border-stone rounded-xl py-2.5 px-3.5 text-sm text-bark focus:bg-surface focus:outline-none focus:border-sage-deep"
+              required
+            >
+              <option value="">Select a category</option>
+              {ASSIGNABLE_CATEGORIES.map((category) => (
+                <option key={category.slug} value={category.slug}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="category"
-            className="block text-sm font-medium text-gray-300"
-          >
-            Category
-          </label>
-          <select
-            id="category"
-            name="category"
-            value={newProduct.category}
-            onChange={(e) =>
-              setNewProduct({ ...newProduct, category: e.target.value })
-            }
-            className="mt-1 block w-full bg-gray-700 border border-gray-600 rounded-md
-						 shadow-sm py-2 px-3 text-white focus:outline-none 
-						 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500"
-            required
-          >
-            <option value="">Select a category</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="mt-1 flex items-center">
+        <div className="pt-1 flex flex-wrap items-center gap-4">
           <input
             type="file"
             id="image"
@@ -170,35 +165,40 @@ const CreateProductForm = () => {
           />
           <label
             htmlFor="image"
-            className="cursor-pointer bg-gray-700 py-2 px-3 border border-gray-600 rounded-md shadow-sm text-sm leading-4 font-medium text-gray-300 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500"
+            className="cursor-pointer inline-flex items-center gap-2 min-h-[44px] bg-oat hover:bg-stone/70 py-2 px-4 border border-stone rounded-full text-sm font-medium text-bark transition-colors"
           >
-            <Upload className="h-5 w-5 inline-block mr-2" />
-            Upload Image
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            <span>{newProduct.image ? "Change Image" : "Upload Image"}</span>
           </label>
+
           {newProduct.image && (
-            <span className="ml-3 text-sm text-gray-400">Image uploaded </span>
+            <div className="flex items-center gap-2.5">
+              <img
+                src={newProduct.image}
+                alt="Selected product preview"
+                className="h-12 w-12 rounded-lg object-cover border border-stone"
+              />
+              <span className="text-xs font-medium text-sage-deep">
+                Image ready
+              </span>
+            </div>
           )}
         </div>
 
         <button
           type="submit"
-          className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md 
-					shadow-sm text-sm font-medium text-white bg-emerald-600 hover:bg-emerald-700 
-					focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-emerald-500 disabled:opacity-50"
           disabled={loading}
+          className="w-full min-h-[46px] flex justify-center items-center gap-2 py-2.5 px-5 rounded-full text-sm font-semibold text-surface bg-sage-deep hover:bg-sage-hover transition-colors disabled:opacity-60"
         >
           {loading ? (
             <>
-              <Loader
-                className="mr-2 h-5 w-5 animate-spin"
-                aria-hidden="true"
-              />
-              Loading...
+              <Loader className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Saving Product...</span>
             </>
           ) : (
             <>
-              <PlusCircle className="mr-2 h-5 w-5" />
-              Create Product
+              <PlusCircle className="h-4 w-4" aria-hidden="true" />
+              <span>Create Product</span>
             </>
           )}
         </button>
@@ -206,4 +206,5 @@ const CreateProductForm = () => {
     </motion.div>
   );
 };
+
 export default CreateProductForm;

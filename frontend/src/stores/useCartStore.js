@@ -13,22 +13,25 @@ export const useCartStore = create((set, get) => ({
     try {
       const response = await axios.get("/coupons");
       set({ coupon: response.data });
-    } catch (error) {
-      console.error("Error fetching coupon:", error);
+      get().calculateTotals();
+    } catch {
+      // Non-blocking: user simply has no available coupon
     }
   },
+
   applyCoupon: async (code) => {
     try {
       const response = await axios.post("/coupons/validate", { code });
       set({ coupon: response.data, isCouponApplied: true });
       get().calculateTotals();
-      toast.success("Coupon applied successfully");
+      toast.success("Coupon applied");
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to apply coupon");
     }
   },
+
   removeCoupon: () => {
-    set({ coupon: null, isCouponApplied: false });
+    set({ isCouponApplied: false });
     get().calculateTotals();
     toast.success("Coupon removed");
   },
@@ -36,20 +39,38 @@ export const useCartStore = create((set, get) => ({
   getCartItems: async () => {
     try {
       const res = await axios.get("/cart");
-      set({ cart: res.data });
+      set({ cart: Array.isArray(res.data) ? res.data : [] });
       get().calculateTotals();
     } catch (error) {
-      set({ cart: [] });
-      toast.error(error.response.data.message || "An error occurred");
+      set({ cart: [], total: 0, subtotal: 0 });
+      if (error.response?.status !== 401) {
+        toast.error(error.response?.data?.message || "Unable to load basket");
+      }
     }
   },
-  clearCart: async () => {
-    set({ cart: [], coupon: null, total: 0, subtotal: 0 });
+
+  clearCart: async ({ syncServer = true } = {}) => {
+    set({
+      cart: [],
+      coupon: null,
+      total: 0,
+      subtotal: 0,
+      isCouponApplied: false,
+    });
+
+    if (syncServer) {
+      try {
+        await axios.delete("/cart");
+      } catch {
+        // Server-side fulfillment also clears the cart on completed checkout
+      }
+    }
   },
+
   addToCart: async (product) => {
     try {
       await axios.post("/cart", { productId: product._id });
-      toast.success("Product added to cart");
+      toast.success("Added to basket");
 
       set((prevState) => {
         const existingItem = prevState.cart.find(
@@ -58,7 +79,7 @@ export const useCartStore = create((set, get) => ({
         const newCart = existingItem
           ? prevState.cart.map((item) =>
               item._id === product._id
-                ? { ...item, quantity: item.quantity + 1 }
+                ? { ...item, quantity: Math.min(99, item.quantity + 1) }
                 : item
             )
           : [...prevState.cart, { ...product, quantity: 1 }];
@@ -66,41 +87,53 @@ export const useCartStore = create((set, get) => ({
       });
       get().calculateTotals();
     } catch (error) {
-      toast.error(error.response.data.message || "An error occurred");
+      toast.error(error.response?.data?.message || "Unable to add to basket");
     }
   },
+
   removeFromCart: async (productId) => {
-    await axios.delete(`/cart`, { data: { productId } });
-    set((prevState) => ({
-      cart: prevState.cart.filter((item) => item._id !== productId),
-    }));
-    get().calculateTotals();
+    try {
+      await axios.delete("/cart", { data: { productId } });
+      set((prevState) => ({
+        cart: prevState.cart.filter((item) => item._id !== productId),
+      }));
+      get().calculateTotals();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Unable to remove item");
+    }
   },
+
   updateQuantity: async (productId, quantity) => {
-    if (quantity === 0) {
-      get().removeFromCart(productId);
-      return;
+    if (quantity <= 0) {
+      return get().removeFromCart(productId);
     }
 
-    await axios.put(`/cart/${productId}`, { quantity });
-    set((prevState) => ({
-      cart: prevState.cart.map((item) =>
-        item._id === productId ? { ...item, quantity } : item
-      ),
-    }));
-    get().calculateTotals();
+    try {
+      await axios.put(`/cart/${productId}`, { quantity });
+      set((prevState) => ({
+        cart: prevState.cart.map((item) =>
+          item._id === productId ? { ...item, quantity } : item
+        ),
+      }));
+      get().calculateTotals();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Unable to update item quantity"
+      );
+    }
   },
+
   calculateTotals: () => {
-    const { cart, coupon } = get();
+    const { cart, coupon, isCouponApplied } = get();
     const subtotal = cart.reduce(
       (sum, item) => sum + item.price * item.quantity,
       0
     );
     let total = subtotal;
 
-    if (coupon) {
+    if (coupon && isCouponApplied) {
       const discount = subtotal * (coupon.discountPercentage / 100);
-      total = subtotal - discount;
+      total = Math.max(0, subtotal - discount);
     }
 
     set({ subtotal, total });

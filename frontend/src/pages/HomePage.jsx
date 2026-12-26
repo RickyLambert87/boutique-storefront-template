@@ -1,58 +1,77 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRight, Leaf } from "lucide-react";
 import CategoryItem from "../components/CategoryItem";
-import { useProductStore } from "../stores/useProductStore";
 import FeaturedProducts from "../components/FeaturedProducts";
-
-const categories = [
-  {
-    href: "/all Products",
-    name: "All Products",
-    imageUrl: "/all-products.jpg",
-  },
-  { href: "/skincare", name: "Skincare", imageUrl: "/skincare.jpg" },
-  { href: "/detox", name: "Immunity & Detox", imageUrl: "/detox.png" },
-  {
-    href: "/children's",
-    name: "Children's Wellbeing",
-    imageUrl: "/children.jpg",
-  },
-  { href: "/sleep Remedies", name: "Sleep remedies", imageUrl: "/sleep.jpg" },
-  {
-    href: "/best Sellers",
-    name: "Our Best Sellers",
-    imageUrl: "/bestsellers.jpg",
-  },
-  { href: "/Gift Bundles", name: "Gift Bundles", imageUrl: "/bundles.jpg" },
-];
+import { useProductStore } from "../stores/useProductStore";
+import { STORE_CATEGORIES } from "../lib/categories";
 
 const HomePage = () => {
-  const { fetchFeaturedProducts, products, isLoading } = useProductStore();
+  const { fetchFeaturedProducts, products, loading } = useProductStore();
 
   useEffect(() => {
     fetchFeaturedProducts();
   }, [fetchFeaturedProducts]);
 
   return (
-    <div className="relative min-h-screen text-white overflow-hidden">
-      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <h1 className="text-center text-5xl sm:text-6xl font-bold text-emerald-400 mb-4">
-          Explore Our Categories
-        </h1>
-        <p className="text-center text-xl text-gray-300 mb-12">
-          Discover The Latest Trends In Natural Health & Wellbeing
-        </p>
+    <div className="relative">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8 sm:pt-16 sm:pb-12">
+        <div className="max-w-3xl mx-auto text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sage/30 bg-sage-soft px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-sage-deep">
+            <Leaf size={13} aria-hidden="true" />
+            <span>Botanical Apothecary</span>
+          </span>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {categories.map((category) => (
-            <CategoryItem category={category} key={category.name} />
+          <h1 className="mt-5 font-serif text-5xl sm:text-6xl font-semibold text-bark tracking-tight leading-[1.08]">
+            Gentle Remedies Rooted in Nature
+          </h1>
+
+          <p className="mt-4 text-base sm:text-lg text-bark-muted max-w-2xl mx-auto leading-relaxed">
+            Discover small-batch skincare, immunity blends, soothing sleep
+            rituals, and family-friendly wellbeing essentials crafted with calm,
+            honest botanicals.
+          </p>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to="/category/all-products"
+              className="inline-flex items-center gap-2 min-h-[46px] rounded-full bg-sage-deep hover:bg-sage-hover px-6 py-3 text-sm font-semibold text-surface transition-colors shadow-sm"
+            >
+              <span>Shop All Remedies</span>
+              <ArrowRight size={16} aria-hidden="true" />
+            </Link>
+            <Link
+              to="/category/gift-bundles"
+              className="inline-flex items-center gap-2 min-h-[46px] rounded-full border border-stone bg-surface hover:bg-oat px-6 py-3 text-sm font-semibold text-bark transition-colors"
+            >
+              <span>Explore Gift Bundles</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div className="mb-8 text-center sm:text-left">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-sage-deep">
+            Shop by Collection
+          </p>
+          <h2 className="mt-1 font-serif text-4xl font-semibold text-bark">
+            Explore Our Categories
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {STORE_CATEGORIES.map((category) => (
+            <CategoryItem category={category} key={category.slug} />
           ))}
         </div>
 
-        {!isLoading && products.length > 0 && (
+        {!loading && products.length > 0 && (
           <FeaturedProducts featuredProducts={products} />
         )}
-      </div>
+      </section>
     </div>
   );
 };
+
 export default HomePage;
